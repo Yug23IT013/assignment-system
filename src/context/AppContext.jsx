@@ -7,6 +7,7 @@ import {
 } from '../utils/storage.js';
 
 // Single React Context for global app state: auth session and dark mode.
+// eslint-disable-next-line react-refresh/only-export-components
 export const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
@@ -14,27 +15,44 @@ export function AppProvider({ children }) {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authError, setAuthError] = useState('');
   const [darkMode, setDarkMode] = useState(false);
-
-  async function loadInitialSession() {
-    setIsAuthLoading(true);
-    setAuthError('');
-    try {
-      const [savedUser, savedDarkMode] = await Promise.all([
-        getSessionUser(),
-        getDarkMode(),
-      ]);
-      setCurrentUser(savedUser);
-      setDarkMode(savedDarkMode);
-    } catch (error) {
-      setAuthError(error.message || 'Could not load your saved session.');
-    } finally {
-      setIsAuthLoading(false);
-    }
-  }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadInitialSession() {
+      try {
+        const [savedUser, savedDarkMode] = await Promise.all([
+          getSessionUser(),
+          getDarkMode(),
+        ]);
+        if (!cancelled) {
+          setCurrentUser(savedUser);
+          setDarkMode(savedDarkMode);
+          setAuthError('');
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setAuthError(error.message || 'Could not load your saved session.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsAuthLoading(false);
+        }
+      }
+    }
+
     loadInitialSession();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  function retrySession() {
+    setIsAuthLoading(true);
+    setAuthError('');
+    setReloadKey((count) => count + 1);
+  }
 
   // Apply or remove the .dark class on <html> whenever darkMode changes.
   useEffect(() => {
@@ -72,7 +90,7 @@ export function AppProvider({ children }) {
     login,
     logout,
     toggleDarkMode,
-    retrySession: loadInitialSession,
+    retrySession,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

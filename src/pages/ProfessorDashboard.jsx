@@ -36,27 +36,44 @@ export default function ProfessorDashboard() {
 
   const [pendingDelete, setPendingDelete] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  async function loadDashboard() {
-    setIsLoading(true);
-    setError('');
-    try {
-      const [allAssignments, allSubmissions] = await Promise.all([
-        getAssignments(),
-        getSubmissions(),
-      ]);
-      setAssignments(allAssignments);
-      setSubmissions(allSubmissions);
-    } catch (err) {
-      setError(err.message || 'Could not load your assignments.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        const [allAssignments, allSubmissions] = await Promise.all([
+          getAssignments(),
+          getSubmissions(),
+        ]);
+        if (!cancelled) {
+          setAssignments(allAssignments);
+          setSubmissions(allSubmissions);
+          setError('');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Could not load your assignments.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     loadDashboard();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  function handleRetry() {
+    setIsLoading(true);
+    setError('');
+    setReloadKey((count) => count + 1);
+  }
 
   async function handleConfirmDelete() {
     if (!pendingDelete) return;
@@ -142,7 +159,7 @@ export default function ProfessorDashboard() {
         {isLoading && <LoadingState message="Loading your assignments..." />}
 
         {!isLoading && error && (
-          <ErrorState message={error} onRetry={loadDashboard} />
+          <ErrorState message={error} onRetry={handleRetry} />
         )}
 
         {!isLoading && !error && (

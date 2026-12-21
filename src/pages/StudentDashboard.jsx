@@ -40,29 +40,46 @@ export default function StudentDashboard() {
   // Two-step submission dialog state
   const [pendingSubmit, setPendingSubmit] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  async function loadDashboard() {
-    setIsLoading(true);
-    setError('');
-    try {
-      const [allAssignments, allSubmissions, allUsers] = await Promise.all([
-        getAssignments(),
-        getSubmissions(),
-        getUsers(),
-      ]);
-      setAssignments(allAssignments);
-      setSubmissions(allSubmissions);
-      setUsers(allUsers);
-    } catch (err) {
-      setError(err.message || 'Could not load your assignments.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        const [allAssignments, allSubmissions, allUsers] = await Promise.all([
+          getAssignments(),
+          getSubmissions(),
+          getUsers(),
+        ]);
+        if (!cancelled) {
+          setAssignments(allAssignments);
+          setSubmissions(allSubmissions);
+          setUsers(allUsers);
+          setError('');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Could not load your assignments.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     loadDashboard();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  function handleRetry() {
+    setIsLoading(true);
+    setError('');
+    setReloadKey((count) => count + 1);
+  }
 
   function getProfessorName(professorId) {
     const prof = users.find((user) => user.id === professorId);
@@ -139,7 +156,7 @@ export default function StudentDashboard() {
         {isLoading && <LoadingState message="Loading your assignments..." />}
 
         {!isLoading && error && (
-          <ErrorState message={error} onRetry={loadDashboard} />
+          <ErrorState message={error} onRetry={handleRetry} />
         )}
 
         {!isLoading && !error && (

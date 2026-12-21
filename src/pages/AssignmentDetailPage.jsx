@@ -37,34 +37,42 @@ export default function AssignmentDetailPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
-  async function loadDetail() {
-    setIsLoading(true);
-    setError('');
-    try {
-      const [foundAssignment, allUsers, allSubmissions] = await Promise.all([
-        getAssignmentById(id),
-        getUsers(),
-        getSubmissions(),
-      ]);
-
-      if (!foundAssignment) {
-        setError('Assignment not found.');
-      } else if (foundAssignment.createdBy !== currentUser.id) {
-        setError('You can only view submissions for your own assignments.');
-      } else {
-        setAssignment(foundAssignment);
-        setUsers(allUsers);
-        setSubmissions(allSubmissions);
-      }
-    } catch (err) {
-      setError(err.message || 'Could not load assignment details.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadDetail() {
+      try {
+        const [foundAssignment, allUsers, allSubmissions] = await Promise.all([
+          getAssignmentById(id),
+          getUsers(),
+          getSubmissions(),
+        ]);
+
+        if (cancelled) return;
+        if (!foundAssignment) {
+          setError('Assignment not found.');
+        } else if (foundAssignment.createdBy !== currentUser.id) {
+          setError('You can only view submissions for your own assignments.');
+        } else {
+          setAssignment(foundAssignment);
+          setUsers(allUsers);
+          setSubmissions(allSubmissions);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Could not load assignment details.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     loadDetail();
+    return () => {
+      cancelled = true;
+    };
   }, [id, currentUser.id]);
 
   async function handleConfirmDelete() {

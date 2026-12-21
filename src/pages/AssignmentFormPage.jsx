@@ -24,33 +24,42 @@ export default function AssignmentFormPage() {
   const [saveError, setSaveError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  async function loadFormData() {
-    setIsLoading(true);
-    setLoadError('');
-    try {
-      const allUsers = await getUsers();
-      setStudents(allUsers.filter((user) => user.role === 'student'));
+  useEffect(() => {
+    let cancelled = false;
 
-      if (isEditing) {
-        const assignment = await getAssignmentById(id);
-        if (!assignment) {
-          setLoadError('Assignment not found.');
-        } else if (assignment.createdBy !== currentUser.id) {
-          setLoadError('You can only edit your own assignments.');
-        } else {
-          setInitialAssignment(assignment);
+    async function loadFormData() {
+      try {
+        const allUsers = await getUsers();
+        if (cancelled) return;
+        setStudents(allUsers.filter((user) => user.role === 'student'));
+
+        if (isEditing) {
+          const assignment = await getAssignmentById(id);
+          if (cancelled) return;
+          if (!assignment) {
+            setLoadError('Assignment not found.');
+          } else if (assignment.createdBy !== currentUser.id) {
+            setLoadError('You can only edit your own assignments.');
+          } else {
+            setInitialAssignment(assignment);
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setLoadError(err.message || 'Could not load form data.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
         }
       }
-    } catch (err) {
-      setLoadError(err.message || 'Could not load form data.');
-    } finally {
-      setIsLoading(false);
     }
-  }
 
-  useEffect(() => {
     loadFormData();
-  }, [id, currentUser.id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isEditing, currentUser.id]);
 
   async function handleSave(formValues) {
     setIsSaving(true);

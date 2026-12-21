@@ -13,23 +13,40 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [signingInId, setSigningInId] = useState(null);
-
-  async function loadUsers() {
-    setIsLoading(true);
-    setError('');
-    try {
-      const loadedUsers = await getUsers();
-      setUsers(loadedUsers);
-    } catch (err) {
-      setError(err.message || 'Could not load demo accounts.');
-    } finally {
-      setIsLoading(false);
-    }
-  }
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    async function loadUsers() {
+      try {
+        const loadedUsers = await getUsers();
+        if (!cancelled) {
+          setUsers(loadedUsers);
+          setError('');
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Could not load demo accounts.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
     loadUsers();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
+  function handleRetry() {
+    setIsLoading(true);
+    setError('');
+    setReloadKey((count) => count + 1);
+  }
 
   useEffect(() => {
     if (currentUser) {
@@ -115,7 +132,7 @@ export default function LoginPage() {
         {isLoading && <LoadingState message="Loading demo accounts..." />}
 
         {!isLoading && error && (
-          <ErrorState message={error} onRetry={loadUsers} />
+          <ErrorState message={error} onRetry={handleRetry} />
         )}
 
         {!isLoading && !error && (
