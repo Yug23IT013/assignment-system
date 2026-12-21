@@ -5,6 +5,7 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { LoadingState } from './components/StateBanner.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import StudentDashboard from './pages/StudentDashboard.jsx';
 
 function HomeRedirect() {
   const { currentUser, isAuthLoading } = useContext(AppContext);
@@ -52,7 +53,7 @@ export default function App() {
         path="/student"
         element={
           <ProtectedRoute allowedRole="student">
-            <DashboardPlaceholder title="Student Dashboard" />
+            <StudentDashboard />
           </ProtectedRoute>
         }
       />
