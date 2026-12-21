@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/* Tell Tailwind to activate dark: classes when .dark is present on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Clean base styling and keyboard focus visibility */
+@layer base {
+  body {
+    @apply transition-colors duration-200;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-indigo-400;
+  }
+}
