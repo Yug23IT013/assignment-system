@@ -5,6 +5,7 @@ import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { LoadingState } from './components/StateBanner.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ProfessorDashboard from './pages/ProfessorDashboard.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
 
 function HomeRedirect() {
@@ -61,7 +62,7 @@ export default function App() {
         path="/professor"
         element={
           <ProtectedRoute allowedRole="professor">
-            <DashboardPlaceholder title="Professor Dashboard" />
+            <ProfessorDashboard />
           </ProtectedRoute>
         }
       />
