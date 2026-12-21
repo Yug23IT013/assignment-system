@@ -4,6 +4,7 @@ import { AppContext } from './context/AppContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { LoadingState } from './components/StateBanner.jsx';
+import AssignmentFormPage from './pages/AssignmentFormPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ProfessorDashboard from './pages/ProfessorDashboard.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
@@ -31,12 +32,12 @@ function HomeRedirect() {
   );
 }
 
-function DashboardPlaceholder({ title }) {
+function DetailPlaceholder() {
   return (
     <>
       <Navbar />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="text-2xl font-bold">Assignment Submissions</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">
           Coming up next.
         </p>
@@ -63,6 +64,30 @@ export default function App() {
         element={
           <ProtectedRoute allowedRole="professor">
             <ProfessorDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments/new"
+        element={
+          <ProtectedRoute allowedRole="professor">
+            <AssignmentFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments/:id/edit"
+        element={
+          <ProtectedRoute allowedRole="professor">
+            <AssignmentFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/assignments/:id"
+        element={
+          <ProtectedRoute allowedRole="professor">
+            <DetailPlaceholder />
           </ProtectedRoute>
         }
       />
