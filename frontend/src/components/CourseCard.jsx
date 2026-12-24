@@ -59,7 +59,7 @@ export default function CourseCard({ course, to, role }) {
             {course.code}
           </span>
           <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {course.semester}
+            Semester {course.semester}
           </span>
         </div>
 

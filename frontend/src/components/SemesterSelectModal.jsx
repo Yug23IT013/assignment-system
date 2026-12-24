@@ -23,9 +23,9 @@ export default function SemesterSelectModal() {
       try {
         const data = await fetchAvailableSemesters();
         if (!cancelled) {
-          const list = data.semesters || [];
+          const list = data.semesters || [1, 2, 3, 4, 5, 6, 7, 8];
           setSemesters(list);
-          setSelectedSemester(list[0] || '');
+          setSelectedSemester('');
           setLoadError('');
         }
       } catch (err) {
@@ -61,9 +61,9 @@ export default function SemesterSelectModal() {
     setIsSaving(true);
     setSubmitError('');
     try {
-      const data = await selectStudentSemester(selectedSemester);
+      const data = await selectStudentSemester(Number(selectedSemester));
       updateCurrentUser(data.user);
-      showToast(`Semester set to ${data.user.semester}.`, 'success');
+      showToast(`Semester set to Semester ${data.user.semester}.`, 'success');
     } catch (err) {
       setSubmitError(err.message || 'Could not save your semester.');
     } finally {
@@ -179,8 +179,8 @@ export default function SemesterSelectModal() {
                   Choose a semester...
                 </option>
                 {semesters.map((semester) => (
-                  <option key={semester} value={semester}>
-                    {semester}
+                  <option key={semester} value={String(semester)}>
+                    Semester {semester}
                   </option>
                 ))}
               </select>

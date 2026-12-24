@@ -51,10 +51,13 @@ export default function CourseFormModal({
     } else if (title.trim().length > 100) {
       nextErrors.title = 'Course title must be 100 characters or fewer.';
     }
-    if (!semester.trim()) {
-      nextErrors.semester = 'Semester is required.';
-    } else if (semester.trim().length > 40) {
-      nextErrors.semester = 'Semester must be 40 characters or fewer.';
+    if (!semester) {
+      nextErrors.semester = 'Please choose a semester (1–8).';
+    } else {
+      const parsed = Number(semester);
+      if (!Number.isInteger(parsed) || parsed < 1 || parsed > 8) {
+        nextErrors.semester = 'Semester must be between 1 and 8.';
+      }
     }
     if (description.trim().length > 400) {
       nextErrors.description = 'Description must be 400 characters or fewer.';
@@ -70,7 +73,7 @@ export default function CourseFormModal({
     const succeeded = await onSubmit({
       code: code.trim().toUpperCase(),
       title: title.trim(),
-      semester: semester.trim(),
+      semester: Number(semester),
       description: description.trim(),
       accentColor,
       isDefault: true,
@@ -80,6 +83,7 @@ export default function CourseFormModal({
     if (succeeded) {
       setCode('');
       setTitle('');
+      setSemester('');
       setDescription('');
       setAccentColor('indigo');
       setErrors({});
@@ -181,10 +185,8 @@ export default function CourseFormModal({
               >
                 Semester
               </label>
-              <input
+              <select
                 id="course-semester"
-                type="text"
-                maxLength={40}
                 value={semester}
                 onChange={(event) => {
                   setSemester(event.target.value);
@@ -192,10 +194,16 @@ export default function CourseFormModal({
                     setErrors((prev) => ({ ...prev, semester: '' }));
                   }
                 }}
-                placeholder="e.g. Fall 2026"
                 aria-invalid={Boolean(errors.semester)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-              />
+              >
+                <option value="">Select semester...</option>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                  <option key={num} value={String(num)}>
+                    Semester {num}
+                  </option>
+                ))}
+              </select>
               {errors.semester && (
                 <p role="alert" className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {errors.semester}

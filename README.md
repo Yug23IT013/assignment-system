@@ -51,7 +51,7 @@ A responsive, full-stack **Student Assignment & Course Management Dashboard** bu
 
 ## Demo Accounts
 
-Run `npm --prefix backend run seed` to populate these accounts and sample data (deadlines are generated relative to today so overdue, pending, and submitted states always show up):
+Run `npm --prefix backend run seed` to populate these accounts and sample data (all 4 seeded courses are in **Semester 5**, and deadlines are generated relative to today so overdue, pending, and submitted states always show up):
 
 | Role | Name | Email | Password | Highlights |
 | --- | --- | --- | --- | --- |

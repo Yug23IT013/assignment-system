@@ -16,10 +16,10 @@ const courseSchema = new mongoose.Schema(
       maxlength: [100, 'Course title must be 100 characters or fewer.'],
     },
     semester: {
-      type: String,
+      type: Number,
       required: [true, 'Semester is required.'],
-      trim: true,
-      maxlength: [40, 'Semester must be 40 characters or fewer.'],
+      min: [1, 'Semester must be between 1 and 8.'],
+      max: [8, 'Semester must be between 1 and 8.'],
     },
     description: {
       type: String,

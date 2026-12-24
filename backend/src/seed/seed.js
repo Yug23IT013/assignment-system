@@ -88,7 +88,7 @@ async function seed() {
     {
       code: 'CS301',
       title: 'Frontend Engineering',
-      semester: 'Fall 2026',
+      semester: 5,
       description:
         'Modern React architecture, reusable components, state management, and responsive layouts with Tailwind CSS.',
       professorId: prof1._id,
@@ -99,7 +99,7 @@ async function seed() {
     {
       code: 'CS305',
       title: 'UI/UX & Accessibility',
-      semester: 'Fall 2026',
+      semester: 5,
       description:
         'Semantic HTML, WCAG accessibility audits, keyboard navigation, and usability testing.',
       professorId: prof1._id,
@@ -110,7 +110,7 @@ async function seed() {
     {
       code: 'CS302',
       title: 'Database Systems',
-      semester: 'Fall 2026',
+      semester: 5,
       description:
         'Schema modeling, indexing, normalization, queries, and real-world document/relational tradeoffs.',
       professorId: prof2._id,
@@ -121,7 +121,7 @@ async function seed() {
     {
       code: 'CS308',
       title: 'Backend Architecture',
-      semester: 'Fall 2026',
+      semester: 5,
       description:
         'REST API design, JWT authentication, role-based access control, validation, and error handling.',
       professorId: prof2._id,

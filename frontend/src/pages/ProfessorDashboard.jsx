@@ -75,9 +75,7 @@ export default function ProfessorDashboard() {
     }
   }
 
-  const semesters = [
-    ...new Set(courses.map((course) => course.semester).filter(Boolean)),
-  ].sort();
+  const semesters = [1, 2, 3, 4, 5, 6, 7, 8];
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visibleCourses = courses.filter((course) => {
@@ -87,7 +85,8 @@ export default function ProfessorDashboard() {
       course.title.toLowerCase().includes(normalizedQuery) ||
       (course.description || '').toLowerCase().includes(normalizedQuery);
     const matchesSemester =
-      semesterFilter === 'all' || course.semester === semesterFilter;
+      semesterFilter === 'all' ||
+      String(course.semester) === String(semesterFilter);
     return matchesSearch && matchesSemester;
   });
 

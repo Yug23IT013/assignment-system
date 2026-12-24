@@ -55,10 +55,11 @@ export default function CourseFilterBar({
             >
               <option value="all">All semesters</option>
               {semesters.map((semester) => (
-                <option key={semester} value={semester}>
-                  {currentSemester && semester === currentSemester
-                    ? `${semester} (Current)`
-                    : semester}
+                <option key={semester} value={String(semester)}>
+                  Semester {semester}
+                  {currentSemester && String(semester) === String(currentSemester)
+                    ? ' (Current)'
+                    : ''}
                 </option>
               ))}
             </select>

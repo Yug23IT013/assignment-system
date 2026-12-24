@@ -32,12 +32,12 @@ const userSchema = new mongoose.Schema(
       },
       required: [true, 'Role is required.'],
     },
-    // Set once by students via the login popup and locked permanently afterward.
+    // Set once by students via the login popup (1-8) and locked permanently afterward.
     semester: {
-      type: String,
+      type: Number,
+      min: [1, 'Semester must be between 1 and 8.'],
+      max: [8, 'Semester must be between 1 and 8.'],
       default: null,
-      trim: true,
-      maxlength: [40, 'Semester must be 40 characters or fewer.'],
     },
   },
   {

@@ -187,13 +187,11 @@ export async function createCourse(req, res, next) {
         .status(400)
         .json({ message: 'Course title must be 100 characters or fewer.' });
     }
-    if (!semester || !semester.trim()) {
-      return res.status(400).json({ message: 'Semester is required.' });
-    }
-    if (semester.trim().length > 40) {
+    const parsedSemester = Number(semester);
+    if (!Number.isInteger(parsedSemester) || parsedSemester < 1 || parsedSemester > 8) {
       return res
         .status(400)
-        .json({ message: 'Semester must be 40 characters or fewer.' });
+        .json({ message: 'Semester must be a number between 1 and 8.' });
     }
     if (description.trim().length > 400) {
       return res
@@ -206,27 +204,29 @@ export async function createCourse(req, res, next) {
     }
 
     const normalizedCode = code.trim().toUpperCase();
-    const normalizedSemester = semester.trim();
     const duplicate = await Course.findOne({
       code: normalizedCode,
-      semester: normalizedSemester,
-    }).collation({ locale: 'en', strength: 2 });
+      semester: parsedSemester,
+    });
     if (duplicate) {
       return res.status(409).json({
-        message: `Course ${normalizedCode} already exists for ${normalizedSemester}.`,
+        message: `Course ${normalizedCode} already exists for Semester ${parsedSemester}.`,
       });
     }
 
     let enrolledStudentIds = [];
     if (enrollExistingStudents) {
-      const students = await User.find({ role: 'student' }).select('_id');
+      const students = await User.find({
+        role: 'student',
+        $or: [{ semester: parsedSemester }, { semester: null }],
+      }).select('_id');
       enrolledStudentIds = students.map((student) => student._id);
     }
 
     const course = await Course.create({
       code: normalizedCode,
       title: title.trim(),
-      semester: normalizedSemester,
+      semester: parsedSemester,
       description: description.trim(),
       professorId: req.user._id,
       enrolledStudentIds,

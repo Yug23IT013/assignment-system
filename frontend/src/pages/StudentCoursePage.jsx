@@ -310,7 +310,7 @@ export default function StudentCoursePage() {
                       {course.code}
                     </span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                      {course.semester}
+                      Semester {course.semester}
                     </span>
                     {course.professor?.name && (
                       <>

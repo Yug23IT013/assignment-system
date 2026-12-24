@@ -117,7 +117,7 @@ export default function StudentDashboard() {
                   d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Zm10-10V7a4 4 0 0 0-8 0v4h8Z"
                 />
               </svg>
-              <span>{studentSemester}</span>
+              <span>Semester {studentSemester}</span>
             </span>
           )}
         </div>
@@ -183,7 +183,7 @@ export default function StudentDashboard() {
             {courses.length === 0 ? (
               <EmptyState
                 title="No courses enrolled yet"
-                description={`You have no enrolled courses for ${studentSemester} yet.`}
+                description={`You have no enrolled courses for Semester ${studentSemester} yet.`}
               />
             ) : visibleCourses.length === 0 ? (
               <EmptyState
