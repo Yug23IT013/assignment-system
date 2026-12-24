@@ -6,7 +6,7 @@ A responsive, full-stack **Student Assignment & Course Management Dashboard** bu
 
 - **Frontend (Vercel):** https://assignment-system-topaz.vercel.app
 - **Backend API (Render):** https://assignment-system-rzqz.onrender.com/api/health
-- **Demo Video (3–5 min):** `<add your Loom or Google Drive link (anyone with the link)>`
+- **Demo Video (3–5 min):** https://drive.google.com/file/d/1pt5H5JR8PIc0P2LuHAGo9oX6SyOGDJAr/view?usp=sharing
 
 ### Screenshots
 
