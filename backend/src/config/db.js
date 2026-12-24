@@ -9,7 +9,8 @@ export async function connectDB() {
     );
   }
 
-  const conn = await mongoose.connect(mongoUri);
-  console.log(`MongoDB connected: ${conn.connection.host}`);
+  const dbName = process.env.MONGO_DB_NAME || 'assignment-system';
+  const conn = await mongoose.connect(mongoUri, { dbName });
+  console.log(`MongoDB connected: ${conn.connection.host} (db: ${conn.connection.name})`);
   return conn;
 }
