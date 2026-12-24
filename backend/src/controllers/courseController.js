@@ -15,10 +15,14 @@ function isCourseMember(course, user) {
 
 export async function getCourses(req, res, next) {
   try {
+    if (req.user.role === 'student' && !req.user.semester) {
+      return res.json({ courses: [] });
+    }
+
     const query =
       req.user.role === 'professor'
         ? { professorId: req.user._id }
-        : { enrolledStudentIds: req.user._id };
+        : { enrolledStudentIds: req.user._id, semester: req.user.semester };
 
     const courses = await Course.find(query)
       .populate('professorId', 'name email')
@@ -265,7 +269,8 @@ export async function getCourseById(req, res, next) {
     if (
       req.user.role === 'professor'
         ? course.professorId._id.toString() !== req.user._id.toString()
-        : !isCourseMember(course, req.user)
+        : !isCourseMember(course, req.user) ||
+          (req.user.semester && course.semester !== req.user.semester)
     ) {
       return res.status(403).json({ message: 'You do not have access to this course.' });
     }
