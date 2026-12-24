@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import PasswordStrengthMeter from '../components/PasswordStrengthMeter.jsx';
 import { AppContext } from '../context/AppContext.jsx';
+import { getPasswordChecks } from '../utils/assignmentHelpers.js';
 
 export default function RegisterPage() {
   const { currentUser, register, darkMode, toggleDarkMode, showToast } =
@@ -37,10 +39,13 @@ export default function RegisterPage() {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       errors.email = 'Please enter a valid email address.';
     }
-    if (password.length < 6) {
-      errors.password = 'Password must be at least 6 characters.';
+    if (!password) {
+      errors.password = 'Please enter a password.';
     } else if (password.length > 128) {
       errors.password = 'Password must be 128 characters or fewer.';
+    } else if (!getPasswordChecks(password).isValid) {
+      errors.password =
+        'Password must meet all strength requirements listed below.';
     }
     if (!confirmPassword) {
       errors.confirmPassword = 'Please confirm your password.';
@@ -285,7 +290,7 @@ export default function RegisterPage() {
                       setFieldErrors((prev) => ({ ...prev, password: '' }));
                     }
                   }}
-                  placeholder="Min. 6 characters"
+                  placeholder="Min. 8 characters"
                   aria-invalid={Boolean(fieldErrors.password)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                 />
@@ -332,6 +337,8 @@ export default function RegisterPage() {
                 )}
               </div>
             </div>
+
+            <PasswordStrengthMeter password={password} />
 
             <button
               type="submit"

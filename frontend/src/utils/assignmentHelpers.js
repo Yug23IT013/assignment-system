@@ -35,6 +35,26 @@ export function isValidHttpUrl(value) {
   }
 }
 
+export function getPasswordChecks(password = '') {
+  const rules = [
+    { id: 'length', label: 'At least 8 characters', passed: password.length >= 8 },
+    { id: 'upper', label: 'One uppercase letter (A-Z)', passed: /[A-Z]/.test(password) },
+    { id: 'lower', label: 'One lowercase letter (a-z)', passed: /[a-z]/.test(password) },
+    { id: 'number', label: 'One number (0-9)', passed: /[0-9]/.test(password) },
+    {
+      id: 'special',
+      label: 'One special character (!@#$...)',
+      passed: /[^A-Za-z0-9]/.test(password),
+    },
+  ];
+  const score = rules.filter((rule) => rule.passed).length;
+  let strength = 'weak';
+  if (score === 5) strength = 'strong';
+  else if (score >= 3) strength = 'medium';
+
+  return { rules, score, strength, isValid: score === 5 };
+}
+
 export function filterAndSortAssignments(
   items,
   searchQuery = '',

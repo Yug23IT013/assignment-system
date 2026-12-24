@@ -34,15 +34,25 @@ export async function register(req, res, next) {
         .status(400)
         .json({ message: 'Please provide a valid email address.' });
     }
-    if (!password || password.length < 6) {
+    if (!password || password.length < 8) {
       return res
         .status(400)
-        .json({ message: 'Password must be at least 6 characters.' });
+        .json({ message: 'Password must be at least 8 characters.' });
     }
     if (password.length > 128) {
       return res
         .status(400)
         .json({ message: 'Password must be 128 characters or fewer.' });
+    }
+    const hasUpper = /[A-Z]/.test(password);
+    const hasLower = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[^A-Za-z0-9]/.test(password);
+    if (!hasUpper || !hasLower || !hasNumber || !hasSpecial) {
+      return res.status(400).json({
+        message:
+          'Password must include uppercase, lowercase, a number, and a special character.',
+      });
     }
     if (!['student', 'professor'].includes(role)) {
       return res
