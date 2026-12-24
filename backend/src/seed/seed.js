@@ -43,42 +43,49 @@ async function seed() {
       email: 'priya.sharma@university.edu',
       password: profPassword,
       role: 'professor',
+      semester: null,
     },
     {
       name: 'Prof. Arjun Mehta',
       email: 'arjun.mehta@university.edu',
       password: profPassword,
       role: 'professor',
+      semester: null,
     },
     {
       name: 'Aarav Patel',
       email: 'aarav.patel@university.edu',
       password: studentPassword,
       role: 'student',
+      semester: 5,
     },
     {
       name: 'Diya Nair',
       email: 'diya.nair@university.edu',
       password: studentPassword,
       role: 'student',
+      semester: 5,
     },
     {
       name: 'Kabir Verma',
       email: 'kabir.verma@university.edu',
       password: studentPassword,
       role: 'student',
+      semester: 5,
     },
     {
       name: 'Meera Iyer',
       email: 'meera.iyer@university.edu',
       password: studentPassword,
       role: 'student',
+      semester: 5,
     },
     {
       name: 'Rohan Kulkarni',
       email: 'rohan.kulkarni@university.edu',
       password: studentPassword,
       role: 'student',
+      semester: 5,
     },
   ]);
 
@@ -254,7 +261,7 @@ async function seed() {
     ]);
 
   await Submission.insertMany([
-    // asg1 (overdue individual): Diya & Meera submitted; Aarav, Kabir, Rohan pending (overdue)
+    // asg1 (overdue individual): Diya submitted on time, Meera submitted LATE; Aarav, Kabir, Rohan overdue
     {
       assignmentId: asg1._id,
       courseId: cs301._id,
@@ -269,7 +276,7 @@ async function seed() {
       studentId: stu4._id,
       groupId: null,
       submittedBy: stu4._id,
-      submittedAt: submittedDaysAgo(2, 11, 45),
+      submittedAt: submittedDaysAgo(1, 11, 45),
     },
 
     // asg2 (upcoming individual): Aarav & Kabir submitted
