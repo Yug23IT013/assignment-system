@@ -2,13 +2,22 @@ import { useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AppContext } from '../context/AppContext.jsx';
 
+function getInitials(name = '') {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
 export default function Navbar() {
   const { currentUser, darkMode, toggleDarkMode, logout } =
     useContext(AppContext);
   const navigate = useNavigate();
 
-  async function handleLogout() {
-    await logout();
+  function handleLogout() {
+    logout();
     navigate('/login');
   }
 
@@ -16,33 +25,39 @@ export default function Navbar() {
     currentUser?.role === 'professor' ? '/professor' : '/student';
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link
           to={homePath}
-          className="flex items-center gap-2 text-base font-bold tracking-tight text-slate-900 dark:text-slate-100"
+          className="flex items-center gap-2.5 text-base font-bold tracking-tight text-slate-900 transition hover:opacity-90 dark:text-slate-100"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-bold text-white shadow-sm"
           >
             SA
           </span>
-          <span>Assignment Dashboard</span>
+          <span>Assignment Hub</span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
           {currentUser && (
-            <div className="flex items-center gap-2 text-right">
+            <div className="flex items-center gap-2.5">
+              <div
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+              >
+                {getInitials(currentUser.name)}
+              </div>
               <div className="hidden sm:block">
-                <p className="text-sm font-medium leading-tight text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">
                   {currentUser.name}
                 </p>
                 <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
                   {currentUser.role}
                 </p>
               </div>
-              <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium capitalize text-indigo-700 sm:hidden dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium capitalize text-indigo-700 sm:hidden dark:bg-indigo-950 dark:text-indigo-300">
                 {currentUser.role}
               </span>
             </div>
@@ -53,7 +68,7 @@ export default function Navbar() {
             onClick={toggleDarkMode}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {darkMode ? (
               <svg
@@ -92,9 +107,9 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-300"
             >
-              Switch user
+              Log out
             </button>
           )}
         </div>

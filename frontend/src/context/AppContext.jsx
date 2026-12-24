@@ -1,12 +1,13 @@
 import { createContext, useEffect, useState } from 'react';
+import { fetchMe, loginRequest, registerRequest } from '../utils/api.js';
 import {
-  getDarkMode,
-  getSessionUser,
-  saveDarkMode,
-  saveSessionUser,
-} from '../utils/storage.js';
+  getStoredDarkMode,
+  getStoredToken,
+  saveStoredDarkMode,
+  saveStoredToken,
+} from '../utils/clientPrefs.js';
 
-// Single React Context for global app state: auth session and dark mode.
+// Single React Context for global app state: JWT auth session, dark mode, and toasts.
 // eslint-disable-next-line react-refresh/only-export-components
 export const AppContext = createContext(null);
 
@@ -14,26 +15,40 @@ export function AppProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [authError, setAuthError] = useState('');
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(() => getStoredDarkMode());
+  const [toasts, setToasts] = useState([]);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadInitialSession() {
-      try {
-        const [savedUser, savedDarkMode] = await Promise.all([
-          getSessionUser(),
-          getDarkMode(),
-        ]);
+    async function restoreSession() {
+      const token = getStoredToken();
+      if (!token) {
         if (!cancelled) {
-          setCurrentUser(savedUser);
-          setDarkMode(savedDarkMode);
+          setCurrentUser(null);
+          setAuthError('');
+          setIsAuthLoading(false);
+        }
+        return;
+      }
+
+      try {
+        const data = await fetchMe();
+        if (!cancelled) {
+          setCurrentUser(data.user);
           setAuthError('');
         }
       } catch (error) {
         if (!cancelled) {
-          setAuthError(error.message || 'Could not load your saved session.');
+          // Clear expired or invalid tokens immediately
+          if (error.status === 401) {
+            saveStoredToken(null);
+            setCurrentUser(null);
+            setAuthError('');
+          } else {
+            setAuthError(error.message || 'Could not verify your session.');
+          }
         }
       } finally {
         if (!cancelled) {
@@ -42,17 +57,11 @@ export function AppProvider({ children }) {
       }
     }
 
-    loadInitialSession();
+    restoreSession();
     return () => {
       cancelled = true;
     };
   }, [reloadKey]);
-
-  function retrySession() {
-    setIsAuthLoading(true);
-    setAuthError('');
-    setReloadKey((count) => count + 1);
-  }
 
   // Apply or remove the .dark class on <html> whenever darkMode changes.
   useEffect(() => {
@@ -64,22 +73,51 @@ export function AppProvider({ children }) {
     }
   }, [darkMode]);
 
-  async function login(user) {
-    setAuthError('');
-    await saveSessionUser(user.id);
-    setCurrentUser(user);
+  function dismissToast(id) {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }
 
-  async function logout() {
+  function showToast(message, type = 'success') {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((toast) => toast.id !== id));
+    }, 3500);
+  }
+
+  function retrySession() {
+    setIsAuthLoading(true);
     setAuthError('');
-    await saveSessionUser(null);
+    setReloadKey((count) => count + 1);
+  }
+
+  async function login(email, password) {
+    setAuthError('');
+    const data = await loginRequest(email, password);
+    saveStoredToken(data.token);
+    setCurrentUser(data.user);
+    return data.user;
+  }
+
+  async function register(payload) {
+    setAuthError('');
+    const data = await registerRequest(payload);
+    saveStoredToken(data.token);
+    setCurrentUser(data.user);
+    return data.user;
+  }
+
+  function logout() {
+    saveStoredToken(null);
     setCurrentUser(null);
+    setAuthError('');
+    showToast('You have been logged out.', 'info');
   }
 
-  async function toggleDarkMode() {
+  function toggleDarkMode() {
     const nextValue = !darkMode;
     setDarkMode(nextValue);
-    await saveDarkMode(nextValue);
+    saveStoredDarkMode(nextValue);
   }
 
   const value = {
@@ -87,10 +125,14 @@ export function AppProvider({ children }) {
     isAuthLoading,
     authError,
     darkMode,
+    toasts,
     login,
+    register,
     logout,
     toggleDarkMode,
     retrySession,
+    showToast,
+    dismissToast,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
