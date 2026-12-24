@@ -22,7 +22,6 @@ A responsive, full-stack **Student Assignment & Course Management Dashboard** bu
 - **Login & Register forms** with client-side and server-side validation and clear error messages.
 - Choose **Student** or **Professor** on registration; newly registered students auto-enroll in this semester's default courses.
 - Real **JWT session** (`Authorization: Bearer <token>`) stored in `localStorage` (`clientPrefs.js`), restored on refresh via `GET /api/auth/me`, and cleared on logout.
-- Quick-fill demo account cards on `/login` for fast testing.
 
 ### 2. Professor Flow
 - **Courses Dashboard (`/professor`):** Overview stats + color-accented course cards. Includes a **Create Course** modal.
@@ -162,7 +161,7 @@ assignment-system/
         │   ├── StatusBadge.jsx            # StatusBadge + TypeBadge (Individual / Group)
         │   └── ToastContainer.jsx         # Auto-dismissing toast alerts
         └── pages/
-            ├── LoginPage.jsx              # Email/password login + demo quick-fill cards
+            ├── LoginPage.jsx              # Email/password login form
             ├── RegisterPage.jsx           # Register with Student/Professor role picker
             ├── ProfessorDashboard.jsx     # Teaching overview + course cards + New Course
             ├── ProfessorCoursePage.jsx    # Course assignments list, filters & CRUD actions

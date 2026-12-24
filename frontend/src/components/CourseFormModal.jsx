@@ -18,7 +18,7 @@ export default function CourseFormModal({
 }) {
   const [code, setCode] = useState('');
   const [title, setTitle] = useState('');
-  const [semester, setSemester] = useState('Fall 2026');
+  const [semester, setSemester] = useState('');
   const [description, setDescription] = useState('');
   const [accentColor, setAccentColor] = useState('indigo');
   const [enrollExistingStudents, setEnrollExistingStudents] = useState(true);
