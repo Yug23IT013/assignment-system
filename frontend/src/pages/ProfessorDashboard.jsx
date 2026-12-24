@@ -1,60 +1,40 @@
 import { useContext, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AppContext } from '../context/AppContext.jsx';
-import AssignmentCard from '../components/AssignmentCard.jsx';
-import ConfirmDialog from '../components/ConfirmDialog.jsx';
-import FilterBar from '../components/FilterBar.jsx';
+import CourseCard from '../components/CourseCard.jsx';
+import CourseFormModal from '../components/CourseFormModal.jsx';
 import Navbar from '../components/Navbar.jsx';
-import ProgressBar from '../components/ProgressBar.jsx';
 import {
   EmptyState,
   ErrorState,
   LoadingState,
 } from '../components/StateBanner.jsx';
-import {
-  filterAndSortAssignments,
-  getProfessorStatus,
-} from '../utils/assignmentHelpers.js';
-import {
-  deleteAssignment,
-  getAssignments,
-  getSubmissions,
-} from '../utils/storage.js';
+import { createCourse, fetchCourses } from '../utils/api.js';
 
 export default function ProfessorDashboard() {
-  const { currentUser } = useContext(AppContext);
+  const { currentUser, showToast } = useContext(AppContext);
 
-  const [assignments, setAssignments] = useState([]);
-  const [submissions, setSubmissions] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [actionError, setActionError] = useState('');
-
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [sortOrder, setSortOrder] = useState('asc');
-
-  const [pendingDelete, setPendingDelete] = useState(null);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadDashboard() {
+    async function loadCourses() {
       try {
-        const [allAssignments, allSubmissions] = await Promise.all([
-          getAssignments(),
-          getSubmissions(),
-        ]);
+        const data = await fetchCourses();
         if (!cancelled) {
-          setAssignments(allAssignments);
-          setSubmissions(allSubmissions);
+          setCourses(data.courses || []);
           setError('');
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.message || 'Could not load your assignments.');
+          setError(err.message || 'Could not load your courses.');
         }
       } finally {
         if (!cancelled) {
@@ -63,7 +43,7 @@ export default function ProfessorDashboard() {
       }
     }
 
-    loadDashboard();
+    loadCourses();
     return () => {
       cancelled = true;
     };
@@ -75,88 +55,66 @@ export default function ProfessorDashboard() {
     setReloadKey((count) => count + 1);
   }
 
-  async function handleConfirmDelete() {
-    if (!pendingDelete) return;
-    setIsDeleting(true);
-    setActionError('');
+  async function handleCreateCourse(payload) {
+    setIsCreating(true);
+    setCreateError('');
     try {
-      await deleteAssignment(pendingDelete.id, currentUser.id);
-      setAssignments((prev) =>
-        prev.filter((item) => item.id !== pendingDelete.id)
-      );
-      setSubmissions((prev) =>
-        prev.filter((item) => item.assignmentId !== pendingDelete.id)
-      );
-      setPendingDelete(null);
+      const data = await createCourse(payload);
+      setCourses((prev) => [...prev, data.course]);
+      setIsModalOpen(false);
+      showToast(`Course "${data.course.code}" created!`, 'success');
+      return true;
     } catch (err) {
-      setActionError(err.message || 'Could not delete assignment.');
+      setCreateError(err.message || 'Could not create course.');
+      return false;
     } finally {
-      setIsDeleting(false);
+      setIsCreating(false);
     }
   }
 
-  // Only show assignments created by the logged-in professor
-  const ownAssignments = assignments
-    .filter((assignment) => assignment.createdBy === currentUser.id)
-    .map((assignment) => {
-      const totalAssigned = assignment.assignedTo.length;
-      const submittedCount = submissions.filter(
-        (sub) =>
-          sub.assignmentId === assignment.id &&
-          assignment.assignedTo.includes(sub.studentId)
-      ).length;
-      const status = getProfessorStatus(
-        assignment.dueDate,
-        submittedCount,
-        totalAssigned
-      );
-      return {
-        ...assignment,
-        totalAssigned,
-        submittedCount,
-        status,
-      };
-    });
-
-  const visibleAssignments = filterAndSortAssignments(
-    ownAssignments,
-    searchQuery,
-    statusFilter,
-    sortOrder
+  const totalAssignments = courses.reduce(
+    (sum, course) => sum + (course.assignmentCount || 0),
+    0
   );
-
-  function getBadgeLabel(status) {
-    if (status === 'submitted') return 'All Submitted';
-    if (status === 'overdue') return 'Overdue';
-    return 'In Progress';
-  }
+  const totalOverdue = courses.reduce(
+    (sum, course) => sum + (course.overdueCount || 0),
+    0
+  );
+  const totalReceived = courses.reduce(
+    (sum, course) => sum + (course.completedTotal || 0),
+    0
+  );
 
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Manage Assignments
+              My Courses
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Welcome, {currentUser.name}. Create coursework and track each
-              student&apos;s submission status.
+              Welcome, {currentUser.name}. Select a course to manage assignments
+              and track student or group acknowledgements.
             </p>
           </div>
 
-          <Link
-            to="/assignments/new"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+          <button
+            type="button"
+            onClick={() => {
+              setCreateError('');
+              setIsModalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
           >
             <span aria-hidden="true">+</span>
-            <span>New Assignment</span>
-          </Link>
+            <span>New Course</span>
+          </button>
         </div>
 
-        {isLoading && <LoadingState message="Loading your assignments..." />}
+        {isLoading && <LoadingState message="Loading your courses..." />}
 
         {!isLoading && error && (
           <ErrorState message={error} onRetry={handleRetry} />
@@ -164,118 +122,90 @@ export default function ProfessorDashboard() {
 
         {!isLoading && !error && (
           <>
-            {actionError && (
-              <div
-                role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+            {courses.length > 0 && (
+              <section
+                aria-label="Teaching overview"
+                className="grid grid-cols-2 gap-3 sm:grid-cols-4"
               >
-                {actionError}
-              </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                    {courses.length}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Active Courses
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                    {totalAssignments}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Total Assignments
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                    {totalReceived}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Acknowledgements
+                  </p>
+                </div>
+                <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <p className="text-2xl font-bold text-rose-700 dark:text-rose-400">
+                    {totalOverdue}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Past Deadline
+                  </p>
+                </div>
+              </section>
             )}
 
-            <FilterBar
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              statusFilter={statusFilter}
-              onStatusChange={setStatusFilter}
-              sortOrder={sortOrder}
-              onSortChange={setSortOrder}
-              statusLabels={{
-                pending: 'In Progress',
-                submitted: 'All Submitted',
-                overdue: 'Overdue',
-              }}
-            />
-
-            {ownAssignments.length === 0 && (
+            {courses.length === 0 ? (
               <EmptyState
-                title="No assignments created yet"
-                description="Create your first assignment to assign it to students and track submissions."
+                title="No courses created yet"
+                description="Create your first course to start posting assignments and tracking submissions."
                 action={
-                  <Link
-                    to="/assignments/new"
-                    className="inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCreateError('');
+                      setIsModalOpen(true);
+                    }}
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600"
                   >
-                    Create Assignment
-                  </Link>
+                    Create Course
+                  </button>
                 }
               />
-            )}
-
-            {ownAssignments.length > 0 && visibleAssignments.length === 0 && (
-              <EmptyState
-                title="No matching assignments"
-                description="Try changing your search text or resetting the status filter."
-              />
-            )}
-
-            {visibleAssignments.length > 0 && (
-              <div className="space-y-4">
-                {visibleAssignments.map((assignment) => (
-                  <AssignmentCard
-                    key={assignment.id}
-                    assignment={assignment}
-                    status={assignment.status}
-                    statusLabel={getBadgeLabel(assignment.status)}
-                    metaText={`${assignment.totalAssigned} student${
-                      assignment.totalAssigned === 1 ? '' : 's'
-                    } assigned`}
-                    actions={
-                      <>
-                        <Link
-                          to={`/assignments/${assignment.id}`}
-                          className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-950"
-                        >
-                          View Status
-                        </Link>
-                        <Link
-                          to={`/assignments/${assignment.id}/edit`}
-                          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
-                        >
-                          Edit
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActionError('');
-                            setPendingDelete(assignment);
-                          }}
-                          className="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-900/70 dark:text-rose-300 dark:hover:bg-rose-950/50"
-                        >
-                          Delete
-                        </button>
-                      </>
-                    }
-                  >
-                    <ProgressBar
-                      compact
-                      completed={assignment.submittedCount}
-                      total={assignment.totalAssigned}
-                      label={`${assignment.submittedCount} of ${assignment.totalAssigned} students submitted`}
-                    />
-                  </AssignmentCard>
+            ) : (
+              <section
+                aria-label="Course cards"
+                className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+              >
+                {courses.map((course) => (
+                  <CourseCard
+                    key={course._id}
+                    course={course}
+                    role="professor"
+                    to={`/professor/courses/${course._id}`}
+                  />
                 ))}
-              </div>
+              </section>
             )}
           </>
         )}
       </main>
 
-      <ConfirmDialog
-        isOpen={pendingDelete !== null}
-        title="Delete assignment"
-        message={
-          pendingDelete
-            ? `Are you sure you want to delete "${pendingDelete.title}"? This will also remove all student submission records for it.`
-            : ''
-        }
-        confirmLabel="Delete"
-        variant="danger"
-        isBusy={isDeleting}
-        onConfirm={handleConfirmDelete}
-        onCancel={() => {
-          setPendingDelete(null);
-          setActionError('');
+      <CourseFormModal
+        isOpen={isModalOpen}
+        isSaving={isCreating}
+        serverError={createError}
+        onSubmit={handleCreateCourse}
+        onClose={() => {
+          setIsModalOpen(false);
+          setCreateError('');
         }}
       />
     </div>

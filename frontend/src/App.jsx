@@ -7,6 +7,7 @@ import ToastContainer from './components/ToastContainer.jsx';
 import AssignmentDetailPage from './pages/AssignmentDetailPage.jsx';
 import AssignmentFormPage from './pages/AssignmentFormPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ProfessorCoursePage from './pages/ProfessorCoursePage.jsx';
 import ProfessorDashboard from './pages/ProfessorDashboard.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
@@ -41,6 +42,8 @@ export default function App() {
         <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+
+        {/* Student routes */}
         <Route
           path="/student"
           element={
@@ -49,6 +52,8 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Professor routes */}
         <Route
           path="/professor"
           element={
@@ -58,7 +63,15 @@ export default function App() {
           }
         />
         <Route
-          path="/assignments/new"
+          path="/professor/courses/:courseId"
+          element={
+            <ProtectedRoute allowedRole="professor">
+              <ProfessorCoursePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/professor/courses/:courseId/assignments/new"
           element={
             <ProtectedRoute allowedRole="professor">
               <AssignmentFormPage />
@@ -66,7 +79,7 @@ export default function App() {
           }
         />
         <Route
-          path="/assignments/:id/edit"
+          path="/professor/courses/:courseId/assignments/:assignmentId/edit"
           element={
             <ProtectedRoute allowedRole="professor">
               <AssignmentFormPage />
@@ -74,13 +87,14 @@ export default function App() {
           }
         />
         <Route
-          path="/assignments/:id"
+          path="/professor/courses/:courseId/assignments/:assignmentId"
           element={
             <ProtectedRoute allowedRole="professor">
               <AssignmentDetailPage />
             </ProtectedRoute>
           }
         />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <ToastContainer />
