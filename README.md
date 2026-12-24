@@ -1,133 +1,253 @@
-# Student Assignment Dashboard
+# Assignment Hub — Student Assignment Dashboard (MERN)
 
-A simple, responsive Student Assignment Dashboard built with **React (JavaScript) + Vite**, **Tailwind CSS**, and **React Router**. Designed to be beginner-readable and easy to explain in a technical interview—no backend, no Redux, no UI component libraries, and only `useState`, `useEffect`, and a single `Context`.
+A responsive, full-stack **Student Assignment & Course Management Dashboard** built with the **MERN stack** (MongoDB Atlas, Express, React, Node.js), **Tailwind CSS v4**, and **React Router**.
+
+## Live Demo & Deliverables
+
+- **Frontend (Vercel):** `<add your Vercel URL here>`
+- **Backend API (Render):** `<add your Render URL here>/api/health`
+- **Demo Video (3–5 min):** `<add your Loom or Google Drive link (anyone with the link)>`
+
+### Screenshots / GIFs
+
+| Login & Register | Student Courses & Groups | Professor Tracking Drill-Down |
+| --- | --- | --- |
+| `<add screenshot/GIF>` | `<add screenshot/GIF>` | `<add screenshot/GIF>` |
+
+---
 
 ## Features
 
-- **Mock Login with Persistent Session:** Switch between 2 professors and 5 students. Your active user and theme preference survive browser refresh.
-- **Student Dashboard (`/student`):**
-  - Shows only assignments assigned to the logged-in student (title, description, due date, status badge, Google Drive link).
-  - Progress bar displaying completion (e.g., `3 of 5 submitted` on first load for Aarav Patel).
-  - Two-step submit flow: click **Submit** → confirm inside an accessible dialog.
-- **Professor Dashboard (`/professor`):**
-  - Lists only assignments created by the logged-in professor with a completion bar per assignment.
-  - Create (`/assignments/new`), edit (`/assignments/:id/edit`), and delete (with confirm dialog) only your own assignments.
-  - Assign to **all students** or **selected students**.
-  - View each assigned student's submission status and timestamp (`/assignments/:id`).
-- **Productivity & UX:**
-  - Search by title or description, filter by status, and sort by due date.
-  - Overdue assignments are highlighted with a clear badge and rose accent border.
-  - Class-based dark mode toggle persisted in `localStorage`.
-  - Responsive layout with loading, error (with retry), and empty states.
-  - Labelled form controls, ARIA attributes, keyboard focus rings, and `Escape` key closing dialogs.
+### 1. Authentication (JWT + bcrypt)
+- **Login & Register forms** with client-side and server-side validation and clear error messages.
+- Choose **Student** or **Professor** on registration; newly registered students auto-enroll in this semester's default courses.
+- Real **JWT session** (`Authorization: Bearer <token>`) stored in `localStorage` (`clientPrefs.js`), restored on refresh via `GET /api/auth/me`, and cleared on logout.
+- Quick-fill demo account cards on `/login` for fast testing.
 
-## Setup
+### 2. Professor Flow
+- **Courses Dashboard (`/professor`):** Overview stats + color-accented course cards. Includes a **Create Course** modal.
+- **Course Assignments (`/professor/courses/:courseId`):** Create, edit, delete (with confirm dialog), search, filter by status/type, and sort by deadline.
+- **Assignment Fields:** Title, description, **deadline (date & time)**, **OneDrive link**, and submission type (**Individual** or **Group**).
+- **Submission Tracking (`/professor/courses/:courseId/assignments/:assignmentId`):** Summary counts, progress bar, and **All / Submitted / Not Submitted** drill-down tabs for both individual students and groups (showing group members, leader badges, timestamps, and any ungrouped students).
 
-### Prerequisites
-- Node.js (v20+ recommended)
-- npm
+### 3. Student Flow & Groups
+- **Courses Dashboard (`/student`):** Enrolled semester courses with completion bars, overdue indicators, and group/leader badges.
+- **Course Assignments & Groups (`/student/courses/:courseId`):**
+  - Clean **Assignments** and **Groups** tabs.
+  - **Individual:** Click **"Yes, I have submitted"** → confirm dialog → saves acknowledgement timestamp.
+  - **Group:** Students can create a group (becomes **Leader**) or join an existing group (1 group per student per course).
+    - **No group:** Shows *"You are not part of any group. Create or join one to submit this assignment."* with a button linking directly to the Groups tab.
+    - **Group member:** Read-only message showing only the leader can acknowledge.
+    - **Group leader:** Clicks **"Yes, I have submitted"** → confirm dialog → marks the entire group acknowledged.
+    - Once acknowledged, **every group member** sees *"Acknowledged by [Leader] on [date and time]"*.
 
-### Run locally
-```bash
-npm install
-npm run dev
-```
+### 4. Polish & UX
+- Overdue highlighting using exact date+time deadlines.
+- Slide-in **toast notifications** (`aria-live="polite"`), hover transitions, progress bars, and status/type badges.
+- Persistent class-based **dark mode**.
+- Responsive across mobile, tablet, and desktop with loading, error (with retry), and empty states.
+- Labelled controls, keyboard focus rings, ARIA dialog roles, and `Escape` key closing modals.
 
-### Other scripts
-```bash
-npm run build    # Production build into dist/
-npm run preview  # Preview the production build locally
-npm run lint     # Run ESLint
-```
-
-### Deployment (Vercel)
-`vercel.json` rewrites all routes to `/index.html` so refreshing nested routes like `/student`, `/professor`, or `/assignments/new` works properly on a single-page application.
-
-### Resetting demo data
-All app data is stored in browser `localStorage` under keys prefixed with `assignment_dashboard_`. To start fresh with the original seed data, clear those keys in DevTools (**Application → Local Storage**) and refresh the page.
+---
 
 ## Demo Accounts
 
-| Role | Name | Email |
-| --- | --- | --- |
-| Professor | Dr. Priya Sharma | `priya.sharma@university.edu` |
-| Professor | Prof. Arjun Mehta | `arjun.mehta@university.edu` |
-| Student | Aarav Patel | `aarav.patel@university.edu` *(starts with 3 of 5 submitted)* |
-| Student | Diya Nair | `diya.nair@university.edu` |
-| Student | Kabir Verma | `kabir.verma@university.edu` |
-| Student | Meera Iyer | `meera.iyer@university.edu` |
-| Student | Rohan Kulkarni | `rohan.kulkarni@university.edu` |
+Run `npm --prefix backend run seed` to populate these accounts and sample data (deadlines are generated relative to today so overdue, pending, and submitted states always show up):
 
-Seed due dates are generated relative to today's date so overdue, pending, and submitted states are always visible on first load.
+| Role | Name | Email | Password | Highlights |
+| --- | --- | --- | --- | --- |
+| Professor | Dr. Priya Sharma | `priya.sharma@university.edu` | `prof123` | Teaches **CS301** & **CS305** |
+| Professor | Prof. Arjun Mehta | `arjun.mehta@university.edu` | `prof123` | Teaches **CS302** & **CS308** |
+| Student | Aarav Patel | `aarav.patel@university.edu` | `student123` | Leads **Team Alpha** in CS301 (pending group submit!) |
+| Student | Diya Nair | `diya.nair@university.edu` | `student123` | Member in CS301; leads **Query Squad** in CS302 |
+| Student | Kabir Verma | `kabir.verma@university.edu` | `student123` | Leads **Team Beta** in CS301 (already submitted) |
+| Student | Meera Iyer | `meera.iyer@university.edu` | `student123` | Member in CS301; leads **Schema Builders** in CS302 |
+| Student | Rohan Kulkarni | `rohan.kulkarni@university.edu` | `student123` | **No group in CS301** (shows create/join prompt) |
+
+---
+
+## Local Setup
+
+### Prerequisites
+- Node.js (v20+ recommended)
+- A free **MongoDB Atlas** cluster (or local MongoDB)
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/Yug23IT013/assignment-system.git
+cd assignment-system
+```
+
+### 2. Configure & run the Backend (`/backend`)
+```bash
+cd backend
+npm install
+cp .env.example .env
+```
+Update `backend/.env` with your MongoDB Atlas URI and a long random `JWT_SECRET`:
+```env
+PORT=5000
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/assignment-dashboard?retryWrites=true&w=majority
+JWT_SECRET=your-long-random-secret
+JWT_EXPIRES_IN=7d
+CLIENT_URL=http://localhost:5173
+```
+Seed the database and start the API:
+```bash
+npm run seed
+npm run dev
+```
+The API runs at `http://localhost:5000` (`GET /api/health` confirms it's up).
+
+### 3. Configure & run the Frontend (`/frontend`)
+Open a second terminal:
+```bash
+cd frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+Open `http://localhost:5173` in your browser.
+
+### Scripts
+- **Backend:** `npm run dev` · `npm start` · `npm run seed`
+- **Frontend:** `npm run dev` · `npm run build` · `npm run preview` · `npm run lint`
+
+---
 
 ## Folder Structure
 
 ```text
-├── public/
-│   └── favicon.svg
-├── src/
-│   ├── components/
-│   │   ├── AssignmentCard.jsx      # Reusable card for student & professor views
-│   │   ├── AssignmentForm.jsx      # Shared form for creating and editing assignments
-│   │   ├── ConfirmDialog.jsx       # Keyboard-friendly modal (Escape & backdrop close)
-│   │   ├── FilterBar.jsx           # Search, status filter, and due date sort controls
-│   │   ├── Navbar.jsx              # Sticky header, user info, dark mode toggle, logout
-│   │   ├── ProgressBar.jsx         # Accessible progress/completion bar
-│   │   ├── ProtectedRoute.jsx      # Guards routes by login state and role
-│   │   ├── StateBanner.jsx         # Loading, error (with retry), and empty states
-│   │   └── StatusBadge.jsx         # Submitted / Pending / Overdue badge
-│   ├── context/
-│   │   └── AppContext.jsx          # Single Context for currentUser & darkMode
-│   ├── data/
-│   │   └── seedData.js             # Initial 2 professors, 5 students, assignments & submissions
-│   ├── pages/
-│   │   ├── LoginPage.jsx           # Pick a professor or student profile
-│   │   ├── StudentDashboard.jsx    # Student view + progress bar + two-step submit
-│   │   ├── ProfessorDashboard.jsx  # Professor view + completion bars + delete flow
-│   │   ├── AssignmentFormPage.jsx  # Create / edit wrapper with ownership check
-│   │   └── AssignmentDetailPage.jsx# Per-student submission status breakdown
-│   ├── utils/
-│   │   ├── storage.js              # ONLY file that touches localStorage (async + delay)
-│   │   └── assignmentHelpers.js    # Pure helpers: overdue check, status, formatting, filter/sort
-│   ├── App.jsx                     # Route configuration
-│   ├── main.jsx                    # Entry point (BrowserRouter + AppProvider)
-│   └── index.css                   # Tailwind import + class-based dark mode config
-├── index.html
-├── vercel.json                     # SPA rewrite for route refresh
-└── vite.config.js
+assignment-system/
+├── README.md
+├── backend/
+│   ├── .env.example
+│   ├── package.json
+│   └── src/
+│       ├── app.js                         # Express app, CORS, JSON parser, routes, error handler
+│       ├── server.js                      # Loads env, connects MongoDB, starts HTTP server
+│       ├── config/db.js                   # Mongoose connection helper
+│       ├── models/                        # User, Course, Assignment, Group, Submission schemas
+│       ├── middleware/                    # verifyToken, requireRole, notFound, errorHandler
+│       ├── controllers/                   # auth, course, assignment, group, submission logic
+│       ├── routes/                        # REST API route definitions
+│       └── seed/seed.js                   # Standalone seed script with relative dates
+└── frontend/
+    ├── .env.example
+    ├── vercel.json                        # SPA rewrite rule for route refreshes
+    ├── index.html
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx                        # Role-protected React Router routes + ToastContainer
+        ├── main.jsx                       # BrowserRouter + AppProvider
+        ├── index.css                      # Tailwind v4 + class-based dark mode + toast animation
+        ├── context/AppContext.jsx         # Single Context: JWT session, darkMode, toasts
+        ├── utils/
+        │   ├── api.js                     # Single fetch client attaching Bearer JWT
+        │   ├── clientPrefs.js             # ONLY file touching localStorage (token + dark mode)
+        │   └── assignmentHelpers.js       # Date+time formatting, URL validation, filter/sort
+        ├── components/
+        │   ├── AssignmentCard.jsx         # Shared card with OneDrive link & overdue accent
+        │   ├── AssignmentForm.jsx         # Shared create/edit form (datetime-local, type cards)
+        │   ├── Breadcrumbs.jsx            # Course / assignment breadcrumb navigation
+        │   ├── ConfirmDialog.jsx          # Accessible modal (Escape & backdrop close)
+        │   ├── CourseCard.jsx             # Accent-coded course card with progress bar
+        │   ├── CourseFormModal.jsx        # Create course modal (professor)
+        │   ├── FilterBar.jsx              # Search, status, type & deadline sort controls
+        │   ├── GroupPanel.jsx             # Create/join group & leader/member display
+        │   ├── Navbar.jsx                 # Sticky header, initials avatar, dark mode, logout
+        │   ├── ProgressBar.jsx            # Accessible completion bar
+        │   ├── ProtectedRoute.jsx         # Guards routes by login state & role
+        │   ├── StateBanner.jsx            # Loading, error (with retry), and empty states
+        │   ├── StatusBadge.jsx            # StatusBadge + TypeBadge (Individual / Group)
+        │   └── ToastContainer.jsx         # Auto-dismissing toast alerts
+        └── pages/
+            ├── LoginPage.jsx              # Email/password login + demo quick-fill cards
+            ├── RegisterPage.jsx           # Register with Student/Professor role picker
+            ├── ProfessorDashboard.jsx     # Teaching overview + course cards + New Course
+            ├── ProfessorCoursePage.jsx    # Course assignments list, filters & CRUD actions
+            ├── AssignmentFormPage.jsx     # Create / edit assignment page
+            ├── AssignmentDetailPage.jsx   # Student or group tracking drill-down
+            ├── StudentDashboard.jsx       # Semester summary + enrolled course cards
+            └── StudentCoursePage.jsx      # Assignments & Groups tabs + acknowledgements
 ```
 
-## Component Architecture
+---
+
+## Component Structure Diagram
 
 ```text
 main.jsx
 └── BrowserRouter
-    └── AppProvider (AppContext: currentUser, darkMode, login, logout, toggleDarkMode)
-        └── App (Routes)
-            ├── /login ──────────────────► LoginPage
-            ├── /student ────────────────► ProtectedRoute("student") ─► StudentDashboard
-            ├── /professor ──────────────► ProtectedRoute("professor") ► ProfessorDashboard
-            ├── /assignments/new ────────► ProtectedRoute("professor") ► AssignmentFormPage
-            ├── /assignments/:id/edit ───► ProtectedRoute("professor") ► AssignmentFormPage
-            └── /assignments/:id ────────► ProtectedRoute("professor") ► AssignmentDetailPage
+    └── AppProvider (AppContext: currentUser, darkMode, toasts)
+        ├── ToastContainer
+        └── Routes
+            ├── /login ──────────────────────────────────────────► LoginPage
+            ├── /register ───────────────────────────────────────► RegisterPage
+            ├── /student ────────────────────────────────────────► ProtectedRoute("student")
+            │   ├── StudentDashboard (CourseCard[])
+            │   └── /student/courses/:courseId ──────────────────► StudentCoursePage
+            │       ├── FilterBar + AssignmentCard[] + ConfirmDialog
+            │       └── GroupPanel
+            └── /professor ──────────────────────────────────────► ProtectedRoute("professor")
+                ├── ProfessorDashboard (CourseCard[] + CourseFormModal)
+                ├── /professor/courses/:courseId ────────────────► ProfessorCoursePage
+                ├── .../assignments/new | :assignmentId/edit ────► AssignmentFormPage (AssignmentForm)
+                └── .../assignments/:assignmentId ───────────────► AssignmentDetailPage
 ```
 
-- **Global state (`AppContext`):** Only stores values needed across every page—who is logged in and whether dark mode is on.
-- **Local page state (`useState` + `useEffect`):** Assignments, submissions, search/filter inputs, and open dialogs live close to the page that uses them.
-- **Shared UI components:** `AssignmentCard`, `AssignmentForm`, `ConfirmDialog`, `FilterBar`, `ProgressBar`, `StatusBadge`, and `StateBanner` prevent duplicate markup while keeping props simple and explicit.
+---
 
-## Data Model
+## REST API Overview
 
-- **`users`**: `{ id, name, email, role }` (`"professor"` | `"student"`)
-- **`assignments`**: `{ id, title, description, dueDate, driveLink, createdBy, assignedTo }`
-- **`submissions`**: `{ assignmentId, studentId, submittedAt }`
+| Method & Endpoint | Access | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | Public | Health check |
+| `POST /api/auth/register` | Public | Register (`student` or `professor`), hash password, return JWT |
+| `POST /api/auth/login` | Public | Verify credentials, return JWT + user |
+| `GET /api/auth/me` | Auth | Restore logged-in user from JWT |
+| `GET /api/courses` | Auth | Role-scoped course cards with progress summaries |
+| `POST /api/courses` | Professor | Create course |
+| `GET /api/courses/:courseId` | Course member | Course metadata |
+| `GET /api/courses/:courseId/assignments` | Course member | Assignments enriched with acknowledgement/tracking status |
+| `POST /api/courses/:courseId/assignments` | Prof owner | Create assignment |
+| `GET /api/assignments/:id` | Course member | Fetch single assignment |
+| `PUT /api/assignments/:id` | Prof owner | Edit assignment |
+| `DELETE /api/assignments/:id` | Prof owner | Delete assignment & cascade submissions |
+| `GET /api/assignments/:id/tracking` | Prof owner | Submitted vs. not-submitted drill-down (students or groups) |
+| `GET /api/courses/:courseId/groups` | Course member | List groups with leader & member info |
+| `POST /api/courses/:courseId/groups` | Student | Create group (creator becomes leader) |
+| `POST /api/groups/:groupId/join` | Student | Join existing group (max 1 group per course) |
+| `POST /api/assignments/:id/acknowledge` | Student | Individual self-ack OR leader-only group acknowledgement |
 
-## Design Decisions
+---
 
-1. **All `localStorage` logic in one file (`src/utils/storage.js`):** Every read/write—including session and dark mode—goes through `async` functions with a short delay (`~250ms`). This simulates a real REST API, keeps components decoupled from storage details, and makes swapping in a real backend later straightforward.
-2. **Only `useState`, `useEffect`, and one `Context`:** Avoids premature optimization hooks (`useMemo`, `useCallback`, `useReducer`) and external state libraries so every component reads cleanly top-to-bottom.
-3. **Defense in depth for professor ownership:** Both the UI (`AssignmentFormPage`, `AssignmentDetailPage`) and the data layer (`updateAssignment`, `deleteAssignment` in `storage.js`) verify `assignment.createdBy === actorId`.
-4. **End-of-day overdue rule:** `isOverdue()` compares against `YYYY-MM-DDT23:59:59` local time so an assignment due *today* stays pending until the day actually ends.
-5. **Effect cleanup with `cancelled` flag:** Data-loading `useEffect` hooks guard state updates with a `let cancelled = false` flag to avoid updating state after unmount and to keep React 19 ESLint checks clean.
-6. **Zero UI/icon libraries:** Built solely with Tailwind utility classes and two tiny inline SVGs so bundle size stays minimal and there are no opaque third-party abstractions to explain.
-7. **SPA refresh safety (`vercel.json`):** Rewrites incoming paths to `/index.html` so direct navigation or page refreshes on nested routes never return a 404 from static hosting.
+## Key Design Choices
+
+1. **Simple React architecture:** Uses only `useState`, `useEffect`, and one `AppContext` (no Redux, no UI component libraries). Auth, dark mode, and toasts live globally; page data lives close to each page.
+2. **Strict data & auth boundaries:** Every role check, professor ownership check, 1-group-per-course rule, and **leader-only group acknowledgement** rule is enforced on the Express backend—not just hidden in React.
+3. **Partial unique MongoDB indexes on `Submission`:** Prevents duplicate acknowledgements for the same `(assignmentId, studentId)` or `(assignmentId, groupId)` at the database level.
+4. **Cascade safety:** Deleting an assignment deletes its submissions; changing an assignment between `individual` and `group` clears mismatched submissions so tracking totals stay accurate.
+5. **Single API wrapper (`api.js`) & minimal `localStorage` (`clientPrefs.js`):** Keeps network error handling and `Bearer` headers in one place, while storing only the JWT token and dark mode flag in the browser.
+6. **Password protection:** Passwords are hashed with `bcryptjs` and hidden by default via `select: false` (and stripped in `toJSON`).
+
+---
+
+## Deployment Guide (Atlas + Render + Vercel)
+
+1. **MongoDB Atlas:** Create a free M0 cluster, add a database user, allow network access (`0.0.0.0/0` for Render), and copy the connection string.
+2. **Backend on Render:**
+   - Create a **Web Service** pointing to this GitHub repo.
+   - **Root Directory:** `backend`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+   - **Environment Variables:** `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL=https://<your-vercel-domain>.vercel.app`
+   - Run `npm run seed` once locally against the Atlas URI so demo accounts & courses are ready.
+3. **Frontend on Vercel:**
+   - Import this GitHub repo.
+   - **Framework Preset:** `Vite`
+   - **Root Directory:** `frontend`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - **Environment Variable:** `VITE_API_URL=https://<your-render-service>.onrender.com/api`
+   - `frontend/vercel.json` handles SPA route refreshes automatically.
