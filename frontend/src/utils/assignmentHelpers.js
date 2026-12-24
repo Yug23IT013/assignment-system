@@ -1,10 +1,16 @@
-// Pure helper functions for assignment dates, status, filtering, and validation.
+// Pure helper functions for assignment deadlines, status, formatting, filtering, and validation.
 
-// An assignment counts as overdue after the end of its due date (local time).
+// Legacy end-of-day check kept for Round 1 compatibility until Step 8 cleanup.
 export function isOverdue(dueDate, isComplete) {
   if (isComplete || !dueDate) return false;
   const endOfDueDate = new Date(`${dueDate}T23:59:59`);
   return endOfDueDate < new Date();
+}
+
+// Round 2 exact date+time overdue check.
+export function isOverdueDeadline(deadline, isComplete) {
+  if (isComplete || !deadline) return false;
+  return new Date(deadline) < new Date();
 }
 
 export function getStudentStatus(dueDate, submission) {
@@ -42,7 +48,7 @@ export function formatDate(dateString) {
 export function formatDateTime(isoString) {
   if (!isoString) return '';
   const parsed = new Date(isoString);
-  if (Number.isNaN(parsed.getTime())) return isoString;
+  if (Number.isNaN(parsed.getTime())) return String(isoString);
   return parsed.toLocaleString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -50,6 +56,19 @@ export function formatDateTime(isoString) {
     hour: 'numeric',
     minute: '2-digit',
   });
+}
+
+// Converts an ISO date string into YYYY-MM-DDTHH:mm (local time) for <input type="datetime-local">.
+export function toDateTimeLocalValue(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
 }
 
 export function isValidHttpUrl(value) {
@@ -61,7 +80,13 @@ export function isValidHttpUrl(value) {
   }
 }
 
-export function filterAndSortAssignments(items, searchQuery, statusFilter, sortOrder) {
+export function filterAndSortAssignments(
+  items,
+  searchQuery = '',
+  statusFilter = 'all',
+  sortOrder = 'asc',
+  typeFilter = 'all'
+) {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filtered = items.filter((item) => {
@@ -73,12 +98,17 @@ export function filterAndSortAssignments(items, searchQuery, statusFilter, sortO
     const matchesStatus =
       statusFilter === 'all' || item.status === statusFilter;
 
-    return matchesSearch && matchesStatus;
+    const matchesType =
+      typeFilter === 'all' || item.submissionType === typeFilter;
+
+    return matchesSearch && matchesStatus && matchesType;
   });
 
   return [...filtered].sort((a, b) => {
-    const timeA = new Date(`${a.dueDate}T00:00:00`).getTime();
-    const timeB = new Date(`${b.dueDate}T00:00:00`).getTime();
+    const rawA = a.deadline || (a.dueDate ? `${a.dueDate}T00:00:00` : 0);
+    const rawB = b.deadline || (b.dueDate ? `${b.dueDate}T00:00:00` : 0);
+    const timeA = new Date(rawA).getTime();
+    const timeB = new Date(rawB).getTime();
     return sortOrder === 'asc' ? timeA - timeB : timeB - timeA;
   });
 }

@@ -5,21 +5,34 @@ export default function FilterBar({
   onStatusChange,
   sortOrder,
   onSortChange,
+  typeFilter = 'all',
+  onTypeChange,
   statusLabels,
 }) {
+  const showTypeFilter = typeof onTypeChange === 'function';
   const hasActiveFilter =
-    searchQuery.trim() !== '' || statusFilter !== 'all' || sortOrder !== 'asc';
+    searchQuery.trim() !== '' ||
+    statusFilter !== 'all' ||
+    sortOrder !== 'asc' ||
+    (showTypeFilter && typeFilter !== 'all');
 
   function handleClear() {
     onSearchChange('');
     onStatusChange('all');
     onSortChange('asc');
+    if (showTypeFilter) onTypeChange('all');
   }
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <div className="sm:col-span-2 lg:col-span-6">
+        <div
+          className={
+            showTypeFilter
+              ? 'sm:col-span-2 lg:col-span-4'
+              : 'sm:col-span-2 lg:col-span-6'
+          }
+        >
           <label
             htmlFor="assignment-search"
             className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
@@ -36,7 +49,7 @@ export default function FilterBar({
           />
         </div>
 
-        <div className="lg:col-span-3">
+        <div className={showTypeFilter ? 'lg:col-span-3' : 'lg:col-span-3'}>
           <label
             htmlFor="status-filter"
             className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
@@ -58,12 +71,33 @@ export default function FilterBar({
           </select>
         </div>
 
+        {showTypeFilter && (
+          <div className="lg:col-span-2">
+            <label
+              htmlFor="type-filter"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
+            >
+              Type
+            </label>
+            <select
+              id="type-filter"
+              value={typeFilter}
+              onChange={(event) => onTypeChange(event.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <option value="all">All types</option>
+              <option value="individual">Individual</option>
+              <option value="group">Group</option>
+            </select>
+          </div>
+        )}
+
         <div className="lg:col-span-3">
           <label
             htmlFor="due-date-sort"
             className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
           >
-            Sort by due date
+            Sort by deadline
           </label>
           <select
             id="due-date-sort"
@@ -71,8 +105,8 @@ export default function FilterBar({
             onChange={(event) => onSortChange(event.target.value)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           >
-            <option value="asc">Earliest due first</option>
-            <option value="desc">Latest due first</option>
+            <option value="asc">Earliest deadline first</option>
+            <option value="desc">Latest deadline first</option>
           </select>
         </div>
       </div>
