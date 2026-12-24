@@ -9,6 +9,7 @@ import {
   LoadingState,
 } from '../components/StateBanner.jsx';
 import { fetchCourses } from '../utils/api.js';
+import { getCurrentSemester } from '../utils/assignmentHelpers.js';
 
 export default function StudentDashboard() {
   const { currentUser } = useContext(AppContext);
@@ -27,7 +28,12 @@ export default function StudentDashboard() {
       try {
         const data = await fetchCourses();
         if (!cancelled) {
-          setCourses(data.courses || []);
+          const loadedCourses = data.courses || [];
+          setCourses(loadedCourses);
+          const latestSemester = getCurrentSemester(loadedCourses);
+          if (latestSemester) {
+            setSemesterFilter(latestSemester);
+          }
           setError('');
         }
       } catch (err) {
@@ -53,32 +59,35 @@ export default function StudentDashboard() {
     setReloadKey((count) => count + 1);
   }
 
+  const currentSemester = getCurrentSemester(courses);
   const semesters = [
     ...new Set(courses.map((course) => course.semester).filter(Boolean)),
-  ].sort();
+  ].sort((a, b) => (a === currentSemester ? -1 : b === currentSemester ? 1 : b.localeCompare(a)));
+
+  const semesterCourses = courses.filter(
+    (course) => semesterFilter === 'all' || course.semester === semesterFilter
+  );
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleCourses = courses.filter((course) => {
-    const matchesSearch =
+  const visibleCourses = semesterCourses.filter((course) => {
+    return (
       !normalizedQuery ||
       course.code.toLowerCase().includes(normalizedQuery) ||
       course.title.toLowerCase().includes(normalizedQuery) ||
       (course.description || '').toLowerCase().includes(normalizedQuery) ||
-      (course.professor?.name || '').toLowerCase().includes(normalizedQuery);
-    const matchesSemester =
-      semesterFilter === 'all' || course.semester === semesterFilter;
-    return matchesSearch && matchesSemester;
+      (course.professor?.name || '').toLowerCase().includes(normalizedQuery)
+    );
   });
 
-  const totalAssignments = courses.reduce(
+  const totalAssignments = semesterCourses.reduce(
     (sum, course) => sum + (course.assignmentCount || 0),
     0
   );
-  const totalCompleted = courses.reduce(
+  const totalCompleted = semesterCourses.reduce(
     (sum, course) => sum + (course.submittedCount || 0),
     0
   );
-  const totalOverdue = courses.reduce(
+  const totalOverdue = semesterCourses.reduce(
     (sum, course) => sum + (course.overdueCount || 0),
     0
   );
@@ -93,8 +102,11 @@ export default function StudentDashboard() {
             My Courses
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Welcome back, {currentUser.name}. Pick a course to view deadlines,
-            join a group, and acknowledge submitted work.
+            Welcome back, {currentUser.name}.{' '}
+            {semesterFilter === 'all'
+              ? 'Showing all enrolled courses.'
+              : `Showing ${semesterFilter} courses.`}{' '}
+            Switch semesters below anytime.
           </p>
         </div>
 
@@ -113,7 +125,7 @@ export default function StudentDashboard() {
               >
                 <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                   <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                    {courses.length}
+                    {semesterCourses.length}
                   </p>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Enrolled Courses
@@ -153,6 +165,8 @@ export default function StudentDashboard() {
                 semesterFilter={semesterFilter}
                 onSemesterChange={setSemesterFilter}
                 semesters={semesters}
+                defaultSemester={currentSemester || 'all'}
+                currentSemester={currentSemester}
               />
             )}
 

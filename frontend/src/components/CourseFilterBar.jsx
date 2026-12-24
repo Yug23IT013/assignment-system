@@ -4,13 +4,15 @@ export default function CourseFilterBar({
   semesterFilter,
   onSemesterChange,
   semesters = [],
+  defaultSemester = 'all',
+  currentSemester = '',
 }) {
   const hasActiveFilter =
-    searchQuery.trim() !== '' || semesterFilter !== 'all';
+    searchQuery.trim() !== '' || semesterFilter !== defaultSemester;
 
   function handleClear() {
     onSearchChange('');
-    onSemesterChange('all');
+    onSemesterChange(defaultSemester);
   }
 
   return (
@@ -49,7 +51,9 @@ export default function CourseFilterBar({
             <option value="all">All semesters</option>
             {semesters.map((semester) => (
               <option key={semester} value={semester}>
-                {semester}
+                {currentSemester && semester === currentSemester
+                  ? `${semester} (Current)`
+                  : semester}
               </option>
             ))}
           </select>
