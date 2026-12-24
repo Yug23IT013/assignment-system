@@ -13,6 +13,9 @@ export default function AssignmentCard({
   const linkUrl = assignment.oneDriveLink;
   const formattedDeadline = formatDateTime(assignment.deadline);
 
+  const badgeStatus =
+    status === 'submitted' && assignment.isLate ? 'late' : status;
+
   return (
     <article
       className={`rounded-2xl border p-5 transition duration-200 hover:shadow-sm ${
@@ -27,7 +30,7 @@ export default function AssignmentCard({
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
               {assignment.title}
             </h2>
-            <StatusBadge status={status} label={statusLabel} />
+            <StatusBadge status={badgeStatus} label={statusLabel} />
             {assignment.submissionType && (
               <TypeBadge type={assignment.submissionType} />
             )}

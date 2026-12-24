@@ -7,6 +7,7 @@ export default function GroupPanel({
   isBusy,
   onCreateGroup,
   onJoinGroup,
+  onLeaveGroup,
 }) {
   const [groupName, setGroupName] = useState('');
   const [nameError, setNameError] = useState('');
@@ -20,12 +21,17 @@ export default function GroupPanel({
 
   async function handleCreateSubmit(event) {
     event.preventDefault();
-    if (groupName.trim().length < 2) {
+    const trimmed = groupName.trim();
+    if (trimmed.length < 2) {
       setNameError('Group name must be at least 2 characters.');
       return;
     }
+    if (trimmed.length > 60) {
+      setNameError('Group name must be 60 characters or fewer.');
+      return;
+    }
     setNameError('');
-    const succeeded = await onCreateGroup(groupName.trim());
+    const succeeded = await onCreateGroup(trimmed);
     if (succeeded) {
       setGroupName('');
     }
@@ -45,16 +51,36 @@ export default function GroupPanel({
               </h2>
             </div>
 
-            {myGroup.leader?._id === currentUserId ? (
-              <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                You are the Leader
-              </span>
-            ) : (
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                Leader: {myGroup.leader?.name}
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {myGroup.leader?._id === currentUserId ? (
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                  You are the Leader
+                </span>
+              ) : (
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  Leader: {myGroup.leader?.name}
+                </span>
+              )}
+
+              {onLeaveGroup && !myGroup.hasSubmission && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => onLeaveGroup(myGroup)}
+                  className="rounded-lg border border-rose-200 bg-white px-3 py-1 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-60 dark:border-rose-900/70 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/50"
+                >
+                  Leave group
+                </button>
+              )}
+            </div>
           </div>
+
+          {myGroup.hasSubmission && (
+            <p className="mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+              This group has already acknowledged an assignment, so members can
+              no longer leave.
+            </p>
+          )}
 
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             {myGroup.leader?._id === currentUserId
@@ -117,9 +143,14 @@ export default function GroupPanel({
               <input
                 id="new-group-name"
                 type="text"
+                maxLength={60}
                 value={groupName}
-                onChange={(event) => setGroupName(event.target.value)}
+                onChange={(event) => {
+                  setGroupName(event.target.value);
+                  if (nameError) setNameError('');
+                }}
                 placeholder="e.g. Team Nova"
+                aria-invalid={Boolean(nameError)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
               {nameError && (

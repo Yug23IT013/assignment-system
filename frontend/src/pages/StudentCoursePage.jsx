@@ -20,6 +20,7 @@ import {
   fetchCourseById,
   fetchCourseGroups,
   joinGroup,
+  leaveGroup,
 } from '../utils/api.js';
 import {
   filterAndSortAssignments,
@@ -46,6 +47,7 @@ export default function StudentCoursePage() {
 
   const [pendingAck, setPendingAck] = useState(null);
   const [isAcknowledging, setIsAcknowledging] = useState(false);
+  const [pendingLeaveGroup, setPendingLeaveGroup] = useState(null);
   const [isGroupBusy, setIsGroupBusy] = useState(false);
 
   useEffect(() => {
@@ -104,13 +106,20 @@ export default function StudentCoursePage() {
       setAssignments((prev) =>
         prev.map((item) =>
           item._id === pendingAck._id
-            ? { ...item, status: 'submitted', submission: data.submission }
+            ? {
+                ...item,
+                status: 'submitted',
+                isLate: Boolean(data.isLate),
+                submission: data.submission,
+              }
             : item
         )
       );
       showToast(
         pendingAck.submissionType === 'group'
           ? 'Group assignment acknowledged for your entire team!'
+          : data.isLate
+          ? 'Assignment acknowledged (marked submitted late).'
           : 'Assignment acknowledged!',
         'success'
       );
@@ -150,6 +159,21 @@ export default function StudentCoursePage() {
     }
   }
 
+  async function handleConfirmLeaveGroup() {
+    if (!pendingLeaveGroup) return;
+    setIsGroupBusy(true);
+    try {
+      const data = await leaveGroup(pendingLeaveGroup._id);
+      await refreshCourseState();
+      showToast(data.message || 'Left group.', 'info');
+      setPendingLeaveGroup(null);
+    } catch (err) {
+      showToast(err.message || 'Could not leave group.', 'error');
+    } finally {
+      setIsGroupBusy(false);
+    }
+  }
+
   const myGroup = groups.find((group) =>
     group.members.some((member) => member._id === currentUser._id)
   );
@@ -178,7 +202,13 @@ export default function StudentCoursePage() {
       const ackTime = formatDateTime(assignment.submission.submittedAt);
 
       return (
-        <p className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300">
+        <p
+          className={`inline-flex items-center gap-1.5 text-sm font-medium ${
+            assignment.isLate
+              ? 'text-orange-700 dark:text-orange-300'
+              : 'text-emerald-700 dark:text-emerald-300'
+          }`}
+        >
           <svg
             aria-hidden="true"
             className="h-4 w-4 shrink-0"
@@ -197,6 +227,7 @@ export default function StudentCoursePage() {
             {isGroup
               ? `Acknowledged by ${ackBy || 'Group Leader'} on ${ackTime}`
               : `Acknowledged on ${ackTime}`}
+            {assignment.isLate ? ' (submitted late)' : ''}
           </span>
         </p>
       );
@@ -407,6 +438,7 @@ export default function StudentCoursePage() {
                 isBusy={isGroupBusy}
                 onCreateGroup={handleCreateGroup}
                 onJoinGroup={handleJoinGroup}
+                onLeaveGroup={(group) => setPendingLeaveGroup(group)}
               />
             )}
           </>
@@ -432,6 +464,25 @@ export default function StudentCoursePage() {
         isBusy={isAcknowledging}
         onConfirm={handleConfirmAcknowledge}
         onCancel={() => setPendingAck(null)}
+      />
+
+      <ConfirmDialog
+        isOpen={pendingLeaveGroup !== null}
+        title="Leave group"
+        message={
+          pendingLeaveGroup
+            ? pendingLeaveGroup.members.length === 1
+              ? `Are you sure you want to leave "${pendingLeaveGroup.name}"? Since you are the only member, the group will be deleted.`
+              : pendingLeaveGroup.leader?._id === currentUser._id
+              ? `Are you sure you want to leave "${pendingLeaveGroup.name}"? Leadership will automatically transfer to the next member.`
+              : `Are you sure you want to leave "${pendingLeaveGroup.name}"? You can join another group or create a new one afterward.`
+            : ''
+        }
+        confirmLabel="Leave group"
+        variant="danger"
+        isBusy={isGroupBusy}
+        onConfirm={handleConfirmLeaveGroup}
+        onCancel={() => setPendingLeaveGroup(null)}
       />
     </div>
   );

@@ -29,6 +29,8 @@ export default function RegisterPage() {
     const errors = {};
     if (name.trim().length < 2) {
       errors.name = 'Name must be at least 2 characters.';
+    } else if (name.trim().length > 80) {
+      errors.name = 'Name must be 80 characters or fewer.';
     }
     if (!email.trim()) {
       errors.email = 'Please enter your email address.';
@@ -37,8 +39,12 @@ export default function RegisterPage() {
     }
     if (password.length < 6) {
       errors.password = 'Password must be at least 6 characters.';
+    } else if (password.length > 128) {
+      errors.password = 'Password must be 128 characters or fewer.';
     }
-    if (confirmPassword !== password) {
+    if (!confirmPassword) {
+      errors.confirmPassword = 'Please confirm your password.';
+    } else if (confirmPassword !== password) {
       errors.confirmPassword = 'Passwords do not match.';
     }
     if (!['student', 'professor'].includes(role)) {
@@ -205,8 +211,14 @@ export default function RegisterPage() {
                 id="register-name"
                 type="text"
                 autoComplete="name"
+                maxLength={80}
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  if (fieldErrors.name) {
+                    setFieldErrors((prev) => ({ ...prev, name: '' }));
+                  }
+                }}
                 placeholder="e.g. Ananya Desai"
                 aria-invalid={Boolean(fieldErrors.name)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -233,7 +245,12 @@ export default function RegisterPage() {
                 type="email"
                 autoComplete="email"
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (fieldErrors.email) {
+                    setFieldErrors((prev) => ({ ...prev, email: '' }));
+                  }
+                }}
                 placeholder="you@university.edu"
                 aria-invalid={Boolean(fieldErrors.email)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -260,8 +277,14 @@ export default function RegisterPage() {
                   id="register-password"
                   type="password"
                   autoComplete="new-password"
+                  maxLength={128}
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (fieldErrors.password) {
+                      setFieldErrors((prev) => ({ ...prev, password: '' }));
+                    }
+                  }}
                   placeholder="Min. 6 characters"
                   aria-invalid={Boolean(fieldErrors.password)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -287,8 +310,14 @@ export default function RegisterPage() {
                   id="register-confirm"
                   type="password"
                   autoComplete="new-password"
+                  maxLength={128}
                   value={confirmPassword}
-                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  onChange={(event) => {
+                    setConfirmPassword(event.target.value);
+                    if (fieldErrors.confirmPassword) {
+                      setFieldErrors((prev) => ({ ...prev, confirmPassword: '' }));
+                    }
+                  }}
                   placeholder="Re-enter password"
                   aria-invalid={Boolean(fieldErrors.confirmPassword)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"

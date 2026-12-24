@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../context/AppContext.jsx';
 import CourseCard from '../components/CourseCard.jsx';
+import CourseFilterBar from '../components/CourseFilterBar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import {
   EmptyState,
@@ -16,6 +17,8 @@ export default function StudentDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +52,23 @@ export default function StudentDashboard() {
     setError('');
     setReloadKey((count) => count + 1);
   }
+
+  const semesters = [
+    ...new Set(courses.map((course) => course.semester).filter(Boolean)),
+  ].sort();
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleCourses = courses.filter((course) => {
+    const matchesSearch =
+      !normalizedQuery ||
+      course.code.toLowerCase().includes(normalizedQuery) ||
+      course.title.toLowerCase().includes(normalizedQuery) ||
+      (course.description || '').toLowerCase().includes(normalizedQuery) ||
+      (course.professor?.name || '').toLowerCase().includes(normalizedQuery);
+    const matchesSemester =
+      semesterFilter === 'all' || course.semester === semesterFilter;
+    return matchesSearch && matchesSemester;
+  });
 
   const totalAssignments = courses.reduce(
     (sum, course) => sum + (course.assignmentCount || 0),
@@ -126,17 +146,32 @@ export default function StudentDashboard() {
               </section>
             )}
 
+            {courses.length > 0 && (
+              <CourseFilterBar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                semesterFilter={semesterFilter}
+                onSemesterChange={setSemesterFilter}
+                semesters={semesters}
+              />
+            )}
+
             {courses.length === 0 ? (
               <EmptyState
                 title="No courses enrolled yet"
                 description="Once you are enrolled in courses for this semester, they will appear here."
+              />
+            ) : visibleCourses.length === 0 ? (
+              <EmptyState
+                title="No matching courses"
+                description="Try changing your search text or resetting the semester filter."
               />
             ) : (
               <section
                 aria-label="Enrolled course cards"
                 className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
               >
-                {courses.map((course) => (
+                {visibleCourses.map((course) => (
                   <CourseCard
                     key={course._id}
                     course={course}

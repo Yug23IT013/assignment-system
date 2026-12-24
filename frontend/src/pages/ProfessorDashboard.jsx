@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { AppContext } from '../context/AppContext.jsx';
 import CourseCard from '../components/CourseCard.jsx';
+import CourseFilterBar from '../components/CourseFilterBar.jsx';
 import CourseFormModal from '../components/CourseFormModal.jsx';
 import Navbar from '../components/Navbar.jsx';
 import {
@@ -21,6 +22,8 @@ export default function ProfessorDashboard() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -71,6 +74,22 @@ export default function ProfessorDashboard() {
       setIsCreating(false);
     }
   }
+
+  const semesters = [
+    ...new Set(courses.map((course) => course.semester).filter(Boolean)),
+  ].sort();
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleCourses = courses.filter((course) => {
+    const matchesSearch =
+      !normalizedQuery ||
+      course.code.toLowerCase().includes(normalizedQuery) ||
+      course.title.toLowerCase().includes(normalizedQuery) ||
+      (course.description || '').toLowerCase().includes(normalizedQuery);
+    const matchesSemester =
+      semesterFilter === 'all' || course.semester === semesterFilter;
+    return matchesSearch && matchesSemester;
+  });
 
   const totalAssignments = courses.reduce(
     (sum, course) => sum + (course.assignmentCount || 0),
@@ -162,6 +181,16 @@ export default function ProfessorDashboard() {
               </section>
             )}
 
+            {courses.length > 0 && (
+              <CourseFilterBar
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                semesterFilter={semesterFilter}
+                onSemesterChange={setSemesterFilter}
+                semesters={semesters}
+              />
+            )}
+
             {courses.length === 0 ? (
               <EmptyState
                 title="No courses created yet"
@@ -179,12 +208,17 @@ export default function ProfessorDashboard() {
                   </button>
                 }
               />
+            ) : visibleCourses.length === 0 ? (
+              <EmptyState
+                title="No matching courses"
+                description="Try changing your search text or resetting the semester filter."
+              />
             ) : (
               <section
                 aria-label="Course cards"
                 className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
               >
-                {courses.map((course) => (
+                {visibleCourses.map((course) => (
                   <CourseCard
                     key={course._id}
                     course={course}

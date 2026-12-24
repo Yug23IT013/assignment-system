@@ -135,6 +135,12 @@ export function joinGroup(groupId) {
   });
 }
 
+export function leaveGroup(groupId) {
+  return request(`/groups/${groupId}/leave`, {
+    method: 'POST',
+  });
+}
+
 // --- Submissions / Acknowledgements ---
 
 export function acknowledgeAssignment(assignmentId) {

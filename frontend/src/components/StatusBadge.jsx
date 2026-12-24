@@ -4,6 +4,11 @@ const STATUS_STYLES = {
     classes:
       'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300',
   },
+  late: {
+    label: 'Submitted late',
+    classes:
+      'bg-orange-100 text-orange-800 dark:bg-orange-950/80 dark:text-orange-300',
+  },
   pending: {
     label: 'Pending',
     classes:

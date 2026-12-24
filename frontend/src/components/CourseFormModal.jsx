@@ -41,9 +41,24 @@ export default function CourseFormModal({
 
   function validate() {
     const nextErrors = {};
-    if (!code.trim()) nextErrors.code = 'Course code is required.';
-    if (!title.trim()) nextErrors.title = 'Course title is required.';
-    if (!semester.trim()) nextErrors.semester = 'Semester is required.';
+    if (!code.trim()) {
+      nextErrors.code = 'Course code is required.';
+    } else if (code.trim().length > 20) {
+      nextErrors.code = 'Course code must be 20 characters or fewer.';
+    }
+    if (title.trim().length < 2) {
+      nextErrors.title = 'Course title must be at least 2 characters.';
+    } else if (title.trim().length > 100) {
+      nextErrors.title = 'Course title must be 100 characters or fewer.';
+    }
+    if (!semester.trim()) {
+      nextErrors.semester = 'Semester is required.';
+    } else if (semester.trim().length > 40) {
+      nextErrors.semester = 'Semester must be 40 characters or fewer.';
+    }
+    if (description.trim().length > 400) {
+      nextErrors.description = 'Description must be 400 characters or fewer.';
+    }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   }
@@ -142,9 +157,14 @@ export default function CourseFormModal({
               <input
                 id="course-code"
                 type="text"
+                maxLength={20}
                 value={code}
-                onChange={(event) => setCode(event.target.value)}
+                onChange={(event) => {
+                  setCode(event.target.value);
+                  if (errors.code) setErrors((prev) => ({ ...prev, code: '' }));
+                }}
                 placeholder="e.g. CS401"
+                aria-invalid={Boolean(errors.code)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm uppercase dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
               {errors.code && (
@@ -164,9 +184,16 @@ export default function CourseFormModal({
               <input
                 id="course-semester"
                 type="text"
+                maxLength={40}
                 value={semester}
-                onChange={(event) => setSemester(event.target.value)}
+                onChange={(event) => {
+                  setSemester(event.target.value);
+                  if (errors.semester) {
+                    setErrors((prev) => ({ ...prev, semester: '' }));
+                  }
+                }}
                 placeholder="e.g. Fall 2026"
+                aria-invalid={Boolean(errors.semester)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
               {errors.semester && (
@@ -187,9 +214,14 @@ export default function CourseFormModal({
             <input
               id="course-title"
               type="text"
+              maxLength={100}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+              }}
               placeholder="e.g. Cloud Computing & DevOps"
+              aria-invalid={Boolean(errors.title)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
             {errors.title && (
@@ -209,11 +241,30 @@ export default function CourseFormModal({
             <textarea
               id="course-description"
               rows={2}
+              maxLength={400}
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              onChange={(event) => {
+                setDescription(event.target.value);
+                if (errors.description) {
+                  setErrors((prev) => ({ ...prev, description: '' }));
+                }
+              }}
               placeholder="Brief overview of what students will learn..."
+              aria-invalid={Boolean(errors.description)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
+            <div className="mt-1 flex items-center justify-between gap-2">
+              {errors.description ? (
+                <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                  {errors.description}
+                </p>
+              ) : (
+                <span />
+              )}
+              <span className="text-[11px] text-slate-400">
+                {description.length}/400
+              </span>
+            </div>
           </div>
 
           <fieldset>

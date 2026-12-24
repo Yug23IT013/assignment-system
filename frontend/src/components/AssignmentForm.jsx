@@ -31,14 +31,18 @@ export default function AssignmentForm({
   function validate() {
     const nextErrors = {};
 
-    if (!title.trim()) {
-      nextErrors.title = 'Please enter an assignment title.';
+    if (title.trim().length < 2) {
+      nextErrors.title = 'Title must be at least 2 characters.';
+    } else if (title.trim().length > 120) {
+      nextErrors.title = 'Title must be 120 characters or fewer.';
     }
-    if (!description.trim()) {
-      nextErrors.description = 'Please enter a short description.';
+    if (description.trim().length < 5) {
+      nextErrors.description = 'Description must be at least 5 characters.';
+    } else if (description.trim().length > 2000) {
+      nextErrors.description = 'Description must be 2000 characters or fewer.';
     }
-    if (!deadline) {
-      nextErrors.deadline = 'Please choose a deadline date and time.';
+    if (!deadline || Number.isNaN(new Date(deadline).getTime())) {
+      nextErrors.deadline = 'Please choose a valid deadline date and time.';
     }
     if (!oneDriveLink.trim()) {
       nextErrors.oneDriveLink = 'Please enter a OneDrive link.';
@@ -95,8 +99,12 @@ export default function AssignmentForm({
         <input
           id="assignment-title"
           type="text"
+          maxLength={120}
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event) => {
+            setTitle(event.target.value);
+            if (errors.title) setErrors((prev) => ({ ...prev, title: '' }));
+          }}
           placeholder="e.g. Mini Capstone: Component Library"
           aria-invalid={Boolean(errors.title)}
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -118,8 +126,14 @@ export default function AssignmentForm({
         <textarea
           id="assignment-description"
           rows={4}
+          maxLength={2000}
           value={description}
-          onChange={(event) => setDescription(event.target.value)}
+          onChange={(event) => {
+            setDescription(event.target.value);
+            if (errors.description) {
+              setErrors((prev) => ({ ...prev, description: '' }));
+            }
+          }}
           placeholder="Describe what students or groups need to complete and upload to OneDrive..."
           aria-invalid={Boolean(errors.description)}
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
@@ -143,7 +157,12 @@ export default function AssignmentForm({
             id="assignment-deadline"
             type="datetime-local"
             value={deadline}
-            onChange={(event) => setDeadline(event.target.value)}
+            onChange={(event) => {
+              setDeadline(event.target.value);
+              if (errors.deadline) {
+                setErrors((prev) => ({ ...prev, deadline: '' }));
+              }
+            }}
             aria-invalid={Boolean(errors.deadline)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
           />
@@ -165,7 +184,12 @@ export default function AssignmentForm({
             id="assignment-onedrive-link"
             type="url"
             value={oneDriveLink}
-            onChange={(event) => setOneDriveLink(event.target.value)}
+            onChange={(event) => {
+              setOneDriveLink(event.target.value);
+              if (errors.oneDriveLink) {
+                setErrors((prev) => ({ ...prev, oneDriveLink: '' }));
+              }
+            }}
             placeholder="https://onedrive.live.com/..."
             aria-invalid={Boolean(errors.oneDriveLink)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"

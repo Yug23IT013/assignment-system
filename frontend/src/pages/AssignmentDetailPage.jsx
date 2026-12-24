@@ -268,14 +268,23 @@ export default function AssignmentDetailPage() {
                         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                           {group.name}
                         </h3>
-                        <StatusBadge status={group.status} />
+                        <StatusBadge
+                          status={group.isLate ? 'late' : group.status}
+                        />
                       </div>
 
                       <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
                         {group.submittedAt ? (
-                          <span className="font-medium text-emerald-700 dark:text-emerald-300">
+                          <span
+                            className={`font-medium ${
+                              group.isLate
+                                ? 'text-orange-700 dark:text-orange-300'
+                                : 'text-emerald-700 dark:text-emerald-300'
+                            }`}
+                          >
                             Acknowledged by {group.acknowledgedBy?.name || 'Leader'}{' '}
                             on {formatDateTime(group.submittedAt)}
+                            {group.isLate ? ' (late)' : ''}
                           </span>
                         ) : (
                           'Not acknowledged yet'
@@ -346,11 +355,15 @@ export default function AssignmentDetailPage() {
                             </p>
                           </td>
                           <td className="px-4 py-3">
-                            <StatusBadge status={student.status} />
+                            <StatusBadge
+                              status={student.isLate ? 'late' : student.status}
+                            />
                           </td>
                           <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
                             {student.submittedAt
-                              ? formatDateTime(student.submittedAt)
+                              ? `${formatDateTime(student.submittedAt)}${
+                                  student.isLate ? ' (late)' : ''
+                                }`
                               : 'Not submitted yet'}
                           </td>
                         </tr>
