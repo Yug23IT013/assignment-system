@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import ProfessorCoursePage from './pages/ProfessorCoursePage.jsx';
 import ProfessorDashboard from './pages/ProfessorDashboard.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import StudentCoursePage from './pages/StudentCoursePage.jsx';
 import StudentDashboard from './pages/StudentDashboard.jsx';
 
 function HomeRedirect() {
@@ -49,6 +50,14 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="student">
               <StudentDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/student/courses/:courseId"
+          element={
+            <ProtectedRoute allowedRole="student">
+              <StudentCoursePage />
             </ProtectedRoute>
           }
         />

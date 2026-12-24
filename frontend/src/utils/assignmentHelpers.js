@@ -1,38 +1,4 @@
-// Pure helper functions for assignment deadlines, status, formatting, filtering, and validation.
-
-// Legacy end-of-day check kept for Round 1 compatibility until Step 8 cleanup.
-export function isOverdue(dueDate, isComplete) {
-  if (isComplete || !dueDate) return false;
-  const endOfDueDate = new Date(`${dueDate}T23:59:59`);
-  return endOfDueDate < new Date();
-}
-
-// Round 2 exact date+time overdue check.
-export function isOverdueDeadline(deadline, isComplete) {
-  if (isComplete || !deadline) return false;
-  return new Date(deadline) < new Date();
-}
-
-export function getStudentStatus(dueDate, submission) {
-  if (submission) return 'submitted';
-  if (isOverdue(dueDate, false)) return 'overdue';
-  return 'pending';
-}
-
-export function getProfessorStatus(dueDate, submittedCount, totalCount) {
-  if (totalCount > 0 && submittedCount >= totalCount) return 'submitted';
-  if (isOverdue(dueDate, false)) return 'overdue';
-  return 'pending';
-}
-
-export function findSubmission(submissions, assignmentId, studentId) {
-  return (
-    submissions.find(
-      (item) =>
-        item.assignmentId === assignmentId && item.studentId === studentId
-    ) || null
-  );
-}
+// Pure helper functions for assignment deadlines, formatting, filtering, and validation.
 
 export function formatDate(dateString) {
   if (!dateString) return 'No due date';
@@ -105,10 +71,8 @@ export function filterAndSortAssignments(
   });
 
   return [...filtered].sort((a, b) => {
-    const rawA = a.deadline || (a.dueDate ? `${a.dueDate}T00:00:00` : 0);
-    const rawB = b.deadline || (b.dueDate ? `${b.dueDate}T00:00:00` : 0);
-    const timeA = new Date(rawA).getTime();
-    const timeB = new Date(rawB).getTime();
+    const timeA = new Date(a.deadline || 0).getTime();
+    const timeB = new Date(b.deadline || 0).getTime();
     return sortOrder === 'asc' ? timeA - timeB : timeB - timeA;
   });
 }
