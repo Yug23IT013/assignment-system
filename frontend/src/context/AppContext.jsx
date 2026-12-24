@@ -114,6 +114,10 @@ export function AppProvider({ children }) {
     showToast('You have been logged out.', 'info');
   }
 
+  function updateCurrentUser(nextUser) {
+    setCurrentUser(nextUser);
+  }
+
   function toggleDarkMode() {
     const nextValue = !darkMode;
     setDarkMode(nextValue);
@@ -129,6 +133,7 @@ export function AppProvider({ children }) {
     login,
     register,
     logout,
+    updateCurrentUser,
     toggleDarkMode,
     retrySession,
     showToast,

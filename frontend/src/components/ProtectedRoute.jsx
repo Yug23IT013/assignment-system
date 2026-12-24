@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
 import { AppContext } from '../context/AppContext.jsx';
+import SemesterSelectModal from './SemesterSelectModal.jsx';
 import { ErrorState, LoadingState } from './StateBanner.jsx';
 
 export default function ProtectedRoute({ allowedRole, children }) {
@@ -33,5 +34,13 @@ export default function ProtectedRoute({ allowedRole, children }) {
     return <Navigate to={redirectPath} replace />;
   }
 
-  return children;
+  const needsSemesterSelection =
+    currentUser.role === 'student' && !currentUser.semester;
+
+  return (
+    <>
+      {children}
+      {needsSemesterSelection && <SemesterSelectModal />}
+    </>
+  );
 }

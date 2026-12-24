@@ -9,7 +9,6 @@ import {
   LoadingState,
 } from '../components/StateBanner.jsx';
 import { fetchCourses } from '../utils/api.js';
-import { getCurrentSemester } from '../utils/assignmentHelpers.js';
 
 export default function StudentDashboard() {
   const { currentUser } = useContext(AppContext);
@@ -19,21 +18,21 @@ export default function StudentDashboard() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
-  const [semesterFilter, setSemesterFilter] = useState('all');
+
+  const studentSemester = currentUser?.semester || '';
 
   useEffect(() => {
+    if (!studentSemester) {
+      return undefined;
+    }
+
     let cancelled = false;
 
     async function loadCourses() {
       try {
         const data = await fetchCourses();
         if (!cancelled) {
-          const loadedCourses = data.courses || [];
-          setCourses(loadedCourses);
-          const latestSemester = getCurrentSemester(loadedCourses);
-          if (latestSemester) {
-            setSemesterFilter(latestSemester);
-          }
+          setCourses(data.courses || []);
           setError('');
         }
       } catch (err) {
@@ -51,7 +50,7 @@ export default function StudentDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [studentSemester, reloadKey]);
 
   function handleRetry() {
     setIsLoading(true);
@@ -59,17 +58,8 @@ export default function StudentDashboard() {
     setReloadKey((count) => count + 1);
   }
 
-  const currentSemester = getCurrentSemester(courses);
-  const semesters = [
-    ...new Set(courses.map((course) => course.semester).filter(Boolean)),
-  ].sort((a, b) => (a === currentSemester ? -1 : b === currentSemester ? 1 : b.localeCompare(a)));
-
-  const semesterCourses = courses.filter(
-    (course) => semesterFilter === 'all' || course.semester === semesterFilter
-  );
-
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const visibleCourses = semesterCourses.filter((course) => {
+  const visibleCourses = courses.filter((course) => {
     return (
       !normalizedQuery ||
       course.code.toLowerCase().includes(normalizedQuery) ||
@@ -79,15 +69,15 @@ export default function StudentDashboard() {
     );
   });
 
-  const totalAssignments = semesterCourses.reduce(
+  const totalAssignments = courses.reduce(
     (sum, course) => sum + (course.assignmentCount || 0),
     0
   );
-  const totalCompleted = semesterCourses.reduce(
+  const totalCompleted = courses.reduce(
     (sum, course) => sum + (course.submittedCount || 0),
     0
   );
-  const totalOverdue = semesterCourses.reduce(
+  const totalOverdue = courses.reduce(
     (sum, course) => sum + (course.overdueCount || 0),
     0
   );
@@ -97,26 +87,50 @@ export default function StudentDashboard() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            My Courses
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Welcome back, {currentUser.name}.{' '}
-            {semesterFilter === 'all'
-              ? 'Showing all enrolled courses.'
-              : `Showing ${semesterFilter} courses.`}{' '}
-            Switch semesters below anytime.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              My Courses
+            </h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              Welcome back, {currentUser.name}. Pick a course to view deadlines,
+              join a group, and acknowledge submitted work.
+            </p>
+          </div>
+
+          {studentSemester && (
+            <span
+              title="Semester is locked once selected"
+              className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Zm10-10V7a4 4 0 0 0-8 0v4h8Z"
+                />
+              </svg>
+              <span>{studentSemester}</span>
+            </span>
+          )}
         </div>
 
-        {isLoading && <LoadingState message="Loading your courses..." />}
+        {studentSemester && isLoading && (
+          <LoadingState message="Loading your courses..." />
+        )}
 
-        {!isLoading && error && (
+        {studentSemester && !isLoading && error && (
           <ErrorState message={error} onRetry={handleRetry} />
         )}
 
-        {!isLoading && !error && (
+        {studentSemester && !isLoading && !error && (
           <>
             {courses.length > 0 && (
               <section
@@ -125,7 +139,7 @@ export default function StudentDashboard() {
               >
                 <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
                   <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-                    {semesterCourses.length}
+                    {courses.length}
                   </p>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Enrolled Courses
@@ -162,23 +176,19 @@ export default function StudentDashboard() {
               <CourseFilterBar
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                semesterFilter={semesterFilter}
-                onSemesterChange={setSemesterFilter}
-                semesters={semesters}
-                defaultSemester={currentSemester || 'all'}
-                currentSemester={currentSemester}
+                showSemesterFilter={false}
               />
             )}
 
             {courses.length === 0 ? (
               <EmptyState
                 title="No courses enrolled yet"
-                description="Once you are enrolled in courses for this semester, they will appear here."
+                description={`You have no enrolled courses for ${studentSemester} yet.`}
               />
             ) : visibleCourses.length === 0 ? (
               <EmptyState
                 title="No matching courses"
-                description="Try changing your search text or resetting the semester filter."
+                description="Try changing your search text or resetting the filter."
               />
             ) : (
               <section

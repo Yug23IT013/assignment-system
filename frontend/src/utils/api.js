@@ -65,6 +65,17 @@ export function fetchMe() {
   return request('/auth/me');
 }
 
+export function fetchAvailableSemesters() {
+  return request('/auth/semesters');
+}
+
+export function selectStudentSemester(semester) {
+  return request('/auth/semester', {
+    method: 'PATCH',
+    body: JSON.stringify({ semester }),
+  });
+}
+
 // --- Courses ---
 
 export function fetchCourses() {

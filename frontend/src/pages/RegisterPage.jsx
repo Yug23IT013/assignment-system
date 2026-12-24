@@ -69,7 +69,7 @@ export default function RegisterPage() {
       });
       showToast(
         user.role === 'student'
-          ? 'Account created! You are enrolled in this semester’s courses.'
+          ? 'Account created! Choose your semester to continue.'
           : 'Professor account created! Ready to manage courses.',
         'success'
       );
@@ -142,8 +142,8 @@ export default function RegisterPage() {
             Create an account
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Choose your role to get started. Students automatically join this
-            semester&apos;s default courses.
+            Choose your role to get started. Students select their semester once
+            after signing in.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
