@@ -168,11 +168,49 @@ export async function createCourse(req, res, next) {
     if (!code || !code.trim()) {
       return res.status(400).json({ message: 'Course code is required.' });
     }
-    if (!title || !title.trim()) {
-      return res.status(400).json({ message: 'Course title is required.' });
+    if (code.trim().length > 20) {
+      return res
+        .status(400)
+        .json({ message: 'Course code must be 20 characters or fewer.' });
+    }
+    if (!title || title.trim().length < 2) {
+      return res
+        .status(400)
+        .json({ message: 'Course title must be at least 2 characters.' });
+    }
+    if (title.trim().length > 100) {
+      return res
+        .status(400)
+        .json({ message: 'Course title must be 100 characters or fewer.' });
     }
     if (!semester || !semester.trim()) {
       return res.status(400).json({ message: 'Semester is required.' });
+    }
+    if (semester.trim().length > 40) {
+      return res
+        .status(400)
+        .json({ message: 'Semester must be 40 characters or fewer.' });
+    }
+    if (description.trim().length > 400) {
+      return res
+        .status(400)
+        .json({ message: 'Description must be 400 characters or fewer.' });
+    }
+    const allowedColors = ['indigo', 'emerald', 'amber', 'sky', 'rose', 'violet'];
+    if (!allowedColors.includes(accentColor)) {
+      return res.status(400).json({ message: 'Invalid accent color.' });
+    }
+
+    const normalizedCode = code.trim().toUpperCase();
+    const normalizedSemester = semester.trim();
+    const duplicate = await Course.findOne({
+      code: normalizedCode,
+      semester: normalizedSemester,
+    }).collation({ locale: 'en', strength: 2 });
+    if (duplicate) {
+      return res.status(409).json({
+        message: `Course ${normalizedCode} already exists for ${normalizedSemester}.`,
+      });
     }
 
     let enrolledStudentIds = [];
@@ -182,9 +220,9 @@ export async function createCourse(req, res, next) {
     }
 
     const course = await Course.create({
-      code: code.trim().toUpperCase(),
+      code: normalizedCode,
       title: title.trim(),
-      semester: semester.trim(),
+      semester: normalizedSemester,
       description: description.trim(),
       professorId: req.user._id,
       enrolledStudentIds,

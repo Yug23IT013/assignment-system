@@ -19,11 +19,17 @@ function validateAssignmentPayload({
   oneDriveLink,
   submissionType,
 }) {
-  if (!title || !title.trim()) {
-    return 'Assignment title is required.';
+  if (!title || title.trim().length < 2) {
+    return 'Assignment title must be at least 2 characters.';
   }
-  if (!description || !description.trim()) {
-    return 'Description is required.';
+  if (title.trim().length > 120) {
+    return 'Assignment title must be 120 characters or fewer.';
+  }
+  if (!description || description.trim().length < 5) {
+    return 'Description must be at least 5 characters.';
+  }
+  if (description.trim().length > 2000) {
+    return 'Description must be 2000 characters or fewer.';
   }
   if (!deadline || Number.isNaN(new Date(deadline).getTime())) {
     return 'Please provide a valid deadline date and time.';
@@ -137,8 +143,10 @@ export async function getCourseAssignments(req, res, next) {
       }
 
       let status = 'pending';
+      let isLate = false;
       if (submission) {
         status = 'submitted';
+        isLate = new Date(submission.submittedAt) > new Date(assignment.deadline);
       } else if (new Date(assignment.deadline) < now) {
         status = 'overdue';
       }
@@ -146,6 +154,7 @@ export async function getCourseAssignments(req, res, next) {
       return {
         ...assignment.toJSON(),
         status,
+        isLate,
         submission: submission
           ? {
               _id: submission._id,
@@ -344,6 +353,10 @@ export async function getAssignmentTracking(req, res, next) {
           (item) => item.groupId && item.groupId.toString() === group._id.toString()
         );
 
+        const isLate = sub
+          ? new Date(sub.submittedAt) > new Date(assignment.deadline)
+          : false;
+
         const row = {
           _id: group._id,
           name: group.name,
@@ -351,6 +364,7 @@ export async function getAssignmentTracking(req, res, next) {
           members: group.memberIds,
           submittedAt: sub ? sub.submittedAt : null,
           acknowledgedBy: sub ? sub.submittedBy : null,
+          isLate,
           status: sub ? 'submitted' : isOverdue ? 'overdue' : 'pending',
         };
 
@@ -397,12 +411,17 @@ export async function getAssignmentTracking(req, res, next) {
           item.studentId && item.studentId.toString() === student._id.toString()
       );
 
+      const isLate = sub
+        ? new Date(sub.submittedAt) > new Date(assignment.deadline)
+        : false;
+
       const row = {
         _id: student._id,
         name: student.name,
         email: student.email,
         submittedAt: sub ? sub.submittedAt : null,
         acknowledgedBy: sub ? sub.submittedBy : null,
+        isLate,
         status: sub ? 'submitted' : isOverdue ? 'overdue' : 'pending',
       };
 

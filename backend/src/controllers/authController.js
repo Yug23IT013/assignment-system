@@ -19,16 +19,30 @@ export async function register(req, res, next) {
   try {
     const { name, email, password, role } = req.body;
 
-    if (!name || !name.trim()) {
-      return res.status(400).json({ message: 'Name is required.' });
+    if (!name || name.trim().length < 2) {
+      return res
+        .status(400)
+        .json({ message: 'Name must be at least 2 characters.' });
     }
-    if (!email || !email.trim()) {
-      return res.status(400).json({ message: 'Email is required.' });
+    if (name.trim().length > 80) {
+      return res
+        .status(400)
+        .json({ message: 'Name must be 80 characters or fewer.' });
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res
+        .status(400)
+        .json({ message: 'Please provide a valid email address.' });
     }
     if (!password || password.length < 6) {
       return res
         .status(400)
         .json({ message: 'Password must be at least 6 characters.' });
+    }
+    if (password.length > 128) {
+      return res
+        .status(400)
+        .json({ message: 'Password must be 128 characters or fewer.' });
     }
     if (!['student', 'professor'].includes(role)) {
       return res

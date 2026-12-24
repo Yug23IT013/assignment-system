@@ -68,6 +68,7 @@ export async function acknowledgeAssignment(req, res, next) {
       );
 
       return res.status(201).json({
+        isLate: new Date(populated.submittedAt) > new Date(assignment.deadline),
         submission: {
           _id: populated._id,
           submittedAt: populated.submittedAt,
@@ -102,6 +103,7 @@ export async function acknowledgeAssignment(req, res, next) {
     );
 
     return res.status(201).json({
+      isLate: new Date(populated.submittedAt) > new Date(assignment.deadline),
       submission: {
         _id: populated._id,
         submittedAt: populated.submittedAt,
