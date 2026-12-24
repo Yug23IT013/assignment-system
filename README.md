@@ -4,15 +4,19 @@ A responsive, full-stack **Student Assignment & Course Management Dashboard** bu
 
 ## Live Demo & Deliverables
 
-- **Frontend (Vercel):** `<add your Vercel URL here>`
-- **Backend API (Render):** `<add your Render URL here>/api/health`
+- **Frontend (Vercel):** https://assignment-system-topaz.vercel.app
+- **Backend API (Render):** https://assignment-system-rzqz.onrender.com/api/health
 - **Demo Video (3–5 min):** `<add your Loom or Google Drive link (anyone with the link)>`
 
-### Screenshots / GIFs
+### Screenshots
 
-| Login & Register | Student Courses & Groups | Professor Tracking Drill-Down |
-| --- | --- | --- |
-| `<add screenshot/GIF>` | `<add screenshot/GIF>` | `<add screenshot/GIF>` |
+| Login | Student Dashboard |
+| --- | --- |
+| ![Login](./screenshots/login.png) | ![Student Dashboard](./screenshots/student-dashboard.png) |
+
+| Student Groups | Professor Tracking Drill-Down |
+| --- | --- |
+| ![Student Groups](./screenshots/student-groups.png) | ![Professor Tracking](./screenshots/professor-tracking.png) |
 
 ---
 
@@ -20,28 +24,28 @@ A responsive, full-stack **Student Assignment & Course Management Dashboard** bu
 
 ### 1. Authentication (JWT + bcrypt)
 - **Login & Register forms** with client-side and server-side validation and clear error messages.
-- Choose **Student** or **Professor** on registration; newly registered students auto-enroll in this semester's default courses.
+- Choose **Student** or **Professor** on registration. Students select their **Semester (1–8)** once via a blocking popup on login, which locks permanently and enrolls them in that semester's default courses.
 - Real **JWT session** (`Authorization: Bearer <token>`) stored in `localStorage` (`clientPrefs.js`), restored on refresh via `GET /api/auth/me`, and cleared on logout.
 
 ### 2. Professor Flow
-- **Courses Dashboard (`/professor`):** Overview stats + color-accented course cards. Includes a **Create Course** modal.
+- **Courses Dashboard (`/professor`):** Overview stats, course search, **Semester 1–8** filter, color-accented course cards, and a **Create Course** modal.
 - **Course Assignments (`/professor/courses/:courseId`):** Create, edit, delete (with confirm dialog), search, filter by status/type, and sort by deadline.
 - **Assignment Fields:** Title, description, **deadline (date & time)**, **OneDrive link**, and submission type (**Individual** or **Group**).
 - **Submission Tracking (`/professor/courses/:courseId/assignments/:assignmentId`):** Summary counts, progress bar, and **All / Submitted / Not Submitted** drill-down tabs for both individual students and groups (showing group members, leader badges, timestamps, and any ungrouped students).
 
 ### 3. Student Flow & Groups
-- **Courses Dashboard (`/student`):** Enrolled semester courses with completion bars, overdue indicators, and group/leader badges.
+- **Courses Dashboard (`/student`):** Enrolled courses for the student's locked **Semester (1–8)** with course search, completion bars, overdue indicators, and group/leader badges.
 - **Course Assignments & Groups (`/student/courses/:courseId`):**
   - Clean **Assignments** and **Groups** tabs.
   - **Individual:** Click **"Yes, I have submitted"** → confirm dialog → saves acknowledgement timestamp.
-  - **Group:** Students can create a group (becomes **Leader**) or join an existing group (1 group per student per course).
+  - **Group:** Students can create a group (becomes **Leader**), join an existing group (1 group per student per course, case-insensitive unique names), or **leave a group** before any submission (leadership auto-transfers if the leader leaves; empty groups auto-delete).
     - **No group:** Shows *"You are not part of any group. Create or join one to submit this assignment."* with a button linking directly to the Groups tab.
     - **Group member:** Read-only message showing only the leader can acknowledge.
     - **Group leader:** Clicks **"Yes, I have submitted"** → confirm dialog → marks the entire group acknowledged.
     - Once acknowledged, **every group member** sees *"Acknowledged by [Leader] on [date and time]"*.
 
 ### 4. Polish & UX
-- Overdue highlighting using exact date+time deadlines.
+- Overdue highlighting and **`Submitted late`** badges using exact date+time deadlines.
 - Slide-in **toast notifications** (`aria-live="polite"`), hover transitions, progress bars, and status/type badges.
 - Persistent class-based **dark mode**.
 - Responsive across mobile, tablet, and desktop with loading, error (with retry), and empty states.
