@@ -1,16 +1,5 @@
 // Pure helper functions for assignment deadlines, formatting, filtering, and validation.
 
-export function formatDate(dateString) {
-  if (!dateString) return 'No due date';
-  const parsed = new Date(`${dateString}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) return dateString;
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
-
 export function formatDateTime(isoString) {
   if (!isoString) return '';
   const parsed = new Date(isoString);

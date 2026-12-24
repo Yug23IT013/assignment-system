@@ -1,5 +1,5 @@
 import StatusBadge, { TypeBadge } from './StatusBadge.jsx';
-import { formatDate, formatDateTime } from '../utils/assignmentHelpers.js';
+import { formatDateTime } from '../utils/assignmentHelpers.js';
 
 export default function AssignmentCard({
   assignment,
@@ -10,13 +10,8 @@ export default function AssignmentCard({
   actions,
 }) {
   const isOverdueCard = status === 'overdue';
-  const linkUrl = assignment.oneDriveLink || assignment.driveLink;
-  const linkLabel = assignment.oneDriveLink
-    ? 'Open OneDrive link'
-    : 'Open Drive link';
-  const formattedDeadline = assignment.deadline
-    ? formatDateTime(assignment.deadline)
-    : formatDate(assignment.dueDate);
+  const linkUrl = assignment.oneDriveLink;
+  const formattedDeadline = formatDateTime(assignment.deadline);
 
   return (
     <article
@@ -60,7 +55,7 @@ export default function AssignmentCard({
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-400 hover:bg-indigo-50 hover:text-indigo-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-indigo-500 dark:hover:bg-indigo-950/40 dark:hover:text-indigo-300"
           >
-            <span>{linkLabel}</span>
+            <span>Open OneDrive link</span>
             <svg
               aria-hidden="true"
               className="h-3.5 w-3.5"
